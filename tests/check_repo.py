@@ -20,7 +20,7 @@ def err(msg: str) -> None:
 
 # П1. Обязательные файлы на месте.
 REQUIRED = ["AGENTS.md", "CLAUDE.md", "README.md", "VISION.md", "ARCHITECTURE.md",
-            "DECISIONS.md", "STATE.md", "ROADMAP.md", "ERRATA.md"]
+            "DECISIONS.md", "STATE.md", "ROADMAP.md", "ERRATA.md", "STATUS.md"]
 for name in REQUIRED:
     if not (ROOT / name).is_file():
         err(f"[П1] нет обязательного файла {name}")
@@ -90,6 +90,26 @@ if cities.is_file():
                 err(f"[Д6] cities: {r['city']} {p} тыс. ниже порога 300")
             if r["group"] != group(p):
                 err(f"[Д6] cities: {r['city']} группа {r['group']} не соответствует {p} тыс.")
+
+# С1. STATUS.md: последняя запись начинается с «Задача завершена.» / «Задача не завершена.»,
+# содержит обязательные пункты, а незавершённая задача — пункт «Продолжить с».
+status = ROOT / "STATUS.md"
+if status.is_file():
+    text = status.read_text(encoding="utf-8")
+    parts = re.split(r"^## ", text, flags=re.M)
+    if len(parts) < 2:
+        err("[С1] STATUS.md: нет ни одной записи вида «## ГГГГ-ММ-ДД — тема»")
+    else:
+        entry = parts[1]
+        lines = [l.strip() for l in entry.splitlines()[1:] if l.strip()]
+        first = lines[0] if lines else ""
+        if first not in ("Задача завершена.", "Задача не завершена."):
+            err(f"[С1] STATUS.md: первая строка записи «{first}» вместо «Задача завершена.» / «Задача не завершена.»")
+        for key in ("Как было:", "Как стало:", "Почему:", "Проверено:", "Выложено:", "Нужно от владельца:"):
+            if key not in entry:
+                err(f"[С1] STATUS.md: в последней записи нет пункта «{key}»")
+        if first == "Задача не завершена." and "Продолжить с:" not in entry:
+            err("[С1] STATUS.md: задача не завершена, но нет пункта «Продолжить с:»")
 
 if errors:
     print(f"Найдено ошибок: {len(errors)}")
