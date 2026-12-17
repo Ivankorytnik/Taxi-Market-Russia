@@ -3,15 +3,23 @@
 
 Запуск из корня репозитория:  python3 tests/check_repo.py
 Только стандартная библиотека Python 3. Код возврата 0 — всё в порядке, 1 — есть ошибки.
-Каждая проверка ссылается на правило из AGENTS.md (раздел «Правила из исправлений» или «Правила данных»).
+Каждая проверка ссылается на правило из AGENTS.md (раздел «Правила из исправлений» или «Правила данных»)
+или на код проверки из CONTRACTS.md §12 (K1–K14, R1–R3, M1, I1–I4, SN1 — реализация в pipeline/validate.py,
+которая тоже использует только стандартную библиотеку; каталог читается из data/published/catalog.json).
+Дополнительно подхватываются tests/checks/*.py с функцией run(root) -> (ошибки, предупреждения).
 """
 import csv
+import importlib.util
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 errors: list[str] = []
+warnings: list[str] = []
+SKIP_DIRS = {".git", ".venv", "node_modules", "__pycache__", ".pytest_cache"}
 
 
 def err(msg: str) -> None:
@@ -27,7 +35,7 @@ for name in REQUIRED:
 
 # Л1. В каждом CSV у всех строк одинаковое число столбцов (ошибка R0, см. ERRATA).
 for path in sorted(ROOT.rglob("*.csv")):
-    if ".git" in path.parts:
+    if SKIP_DIRS & set(path.relative_to(ROOT).parts):
         continue
     with path.open(encoding="utf-8", newline="") as f:
         rows = list(csv.reader(f))
@@ -39,11 +47,15 @@ for path in sorted(ROOT.rglob("*.csv")):
         if len(r) != n:
             err(f"[Л1] {path.relative_to(ROOT)}: строка {i} содержит {len(r)} столбцов вместо {n}")
 
-# Д1–Д4. Реестр показателей: обязательные поля, допустимые типы, даты, ссылки.
+# Д1–Д5. Архив показателей R0 (data/national/indicators_R0.csv): обязательные поля, типы, даты, ссылки.
+# Новые данные в длинном формате (staging/published) проверяют K1–K14 ниже.
 DATE = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
 TYPES = {"факт", "расчёт", "оценка", "гипотеза"}
 CONF = {"высокая", "средняя", "низкая"}
-for path in sorted((ROOT / "data").rglob("indicators*.csv")):
+for path in [ROOT / "data" / "national" / "indicators_R0.csv"]:
+    if not path.is_file():
+        err("[Д1] нет data/national/indicators_R0.csv")
+        continue
     with path.open(encoding="utf-8", newline="") as f:
         reader = csv.DictReader(f)
         rel = path.relative_to(ROOT)
@@ -111,8 +123,41 @@ if status.is_file():
         if first == "Задача не завершена." and "Продолжить с:" not in entry:
             err("[С1] STATUS.md: задача не завершена, но нет пункта «Продолжить с:»")
 
+# K1–K14, R1–R3, M1, I1–I4, SN1 — pipeline/validate.py (только stdlib), каталог из catalog.json.
+try:
+    from pipeline import validate as _validate  # noqa: E402
+
+    _cat = ROOT / "data" / "published" / "catalog.json"
+    if not _cat.is_file():
+        err("[K2] нет data/published/catalog.json — выполните `uv run python -m pipeline publish`")
+    else:
+        _e, _w = _validate.run_all(ROOT, json.loads(_cat.read_text(encoding="utf-8")), with_catalog_check=True)
+        errors.extend(_e)
+        warnings.extend(_w)
+except Exception as exc:  # проверка не должна молча пропускаться
+    err(f"[K*] не удалось выполнить проверки данных: {type(exc).__name__}: {exc}")
+
+# tests/checks/*.py: автоподхват проверок задач.
+for _p in sorted((ROOT / "tests" / "checks").glob("*.py")):
+    if _p.name.startswith("_"):
+        continue
+    try:
+        _spec = importlib.util.spec_from_file_location(f"tests_checks_{_p.stem}", _p)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        if hasattr(_mod, "run"):
+            _e, _w = _mod.run(ROOT)
+            errors.extend(_e)
+            warnings.extend(_w)
+    except Exception as exc:
+        err(f"[checks] {_p.name}: сбой проверки: {type(exc).__name__}: {exc}")
+
+for w in warnings:
+    print(f"Предупреждение: {w}")
 if errors:
     print(f"Найдено ошибок: {len(errors)}")
     print("\n".join(errors))
     sys.exit(1)
+if warnings:
+    print(f"Предупреждений: {len(warnings)}.")
 print("Все проверки пройдены.")

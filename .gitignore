@@ -1,0 +1,12 @@
+# окружение и кэши
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+.DS_Store
+
+# предпросмотр атласа на синтетических данных (CONTRACTS.md §1)
+atlas/atlas-preview.html

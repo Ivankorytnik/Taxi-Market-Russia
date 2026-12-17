@@ -5,7 +5,8 @@ on:
 permissions:
   contents: read
 jobs:
-  check-repo:
+  # Только стандартная библиотека: работает без uv и зависимостей.
+  stdlib:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,3 +14,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 tests/check_repo.py
+
+  # Конвейер и тесты: uv.lock закреплён, publish не должен менять файлы.
+  uv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run python -m pipeline validate
+      - run: uv run pytest
+      - name: publish не меняет data/published
+        run: |
+          uv run python -m pipeline publish
+          git diff --exit-code -- data/published
