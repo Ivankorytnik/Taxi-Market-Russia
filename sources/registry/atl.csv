@@ -1,0 +1,5 @@
+source_id,url,org,title,doc_type,published,checked,access,primary,license,archive_url,raw_path,sha256,notes
+atl.echarts,https://www.npmjs.com/package/echarts/v/6.1.0,Apache Software Foundation,Apache ECharts 6.1.0 (npm),другое,,2026-12-17,открыт,первичный,Apache-2.0,,,,Выборочная сборка в vendor/echarts/; лицензия и NOTICE рядом
+atl.tabulator,https://www.npmjs.com/package/tabulator-tables/v/6.7.1,Tabulator,Tabulator 6.7.1 (npm),другое,,2026-12-17,открыт,первичный,MIT,,,,vendor/tabulator/
+atl.topojson-client,https://www.npmjs.com/package/topojson-client/v/3.1.0,Mike Bostock,topojson-client 3.1.0 (npm),другое,,2026-12-17,открыт,первичный,ISC,,,,vendor/topojson-client/
+atl.osm-copyright,https://www.openstreetmap.org/copyright,OpenStreetMap Foundation,Авторские права и лицензия OpenStreetMap (ODbL 1.0),другое,,2026-12-17,открыт,первичный,ODbL 1.0,,,,Атрибуция границ субъектов в атласе
