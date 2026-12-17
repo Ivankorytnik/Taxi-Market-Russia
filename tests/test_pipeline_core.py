@@ -15,6 +15,12 @@ TODAY = date(2026, 12, 17)
 def repo(tmp_path):
     for sub in ("data", "sources", "methodology"):
         shutil.copytree(ROOT / sub, tmp_path / sub, ignore=shutil.ignore_patterns("__pycache__"))
+    # Детерминированный набор: только замороженные строки R0 (tests/fixtures), без данных задач Ф2/Ф3,
+    # чтобы тесты не зависели от того, в какой staging-файл задачи перенесли строки.
+    for f in (tmp_path / "data/staging").glob("*.csv"):
+        if f.name != "regulations.csv":
+            f.unlink()
+    shutil.copy(ROOT / "tests/fixtures/staging_r0.csv", tmp_path / "data/staging/r0.csv")
     return tmp_path
 
 

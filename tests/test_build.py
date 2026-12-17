@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -72,7 +73,7 @@ def test_payload_contract(preview):
     assert all(len(v) == n for v in p["rows"].values())
     assert len(p["geo"]["regions"]) == 89 and len(p["geo"]["cities"]) == 65
     assert sum(1 for r in p["geo"]["regions"] if not r["on_map"]) == 4
-    assert len(p["indicators"]) == 96
+    assert len(p["indicators"]) == len(yaml.safe_load((ROOT / "data/indicators.yml").read_text(encoding="utf-8"))["indicators"])
     assert all(k in p["dict"] for k in ("indicator", "period", "geo", "dims", "unit", "kind", "confidence", "source", "method"))
     assert p["dict"]["dims"][0] == ""
     assert len(json.dumps(p, ensure_ascii=False, separators=(",", ":")).encode()) <= 3 * 1024 * 1024

@@ -380,6 +380,7 @@
     "оценка"
    ],
    "geo_levels": [
+    "world",
     "country",
     "region"
    ],
@@ -2070,6 +2071,37 @@
    "invariants": []
   },
   {
+   "id": "eco.npd_rate",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Ставка налога на профессиональный доход (самозанятые)",
+   "definition": "Ставка НПД по 422-ФЗ; разрез payer: individuals (расчёты с физлицами) | legal (с юрлицами и ИП). Вход TCO самозанятого (3b).",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "payer"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
    "id": "eco.cng_price",
    "block": "eco",
    "section": "economics",
@@ -2721,7 +2753,8 @@
     "month"
    ],
    "allowed_kinds": [
-    "факт"
+    "факт",
+    "расчёт"
    ],
    "geo_levels": [
     "country",

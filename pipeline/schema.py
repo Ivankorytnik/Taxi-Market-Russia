@@ -91,6 +91,7 @@ DIMS_CLOSED = {
     "program": ["fleet_renewal", "ev", "leasing", "other"],
     "cost_item": ["fuel", "energy", "fleet_renewal", "depreciation", "leasing_interest", "insurance", "maintenance",
                   "tires", "labor", "it_commission", "medical_waybill", "parking", "taxes", "other"],
+    "payer": ["individuals", "legal"],
     "topic": REG_TOPICS,
 }
 DIMS_PATTERN = {  # закрытые словари, заданные шаблоном

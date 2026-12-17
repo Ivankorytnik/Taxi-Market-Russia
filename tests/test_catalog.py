@@ -21,9 +21,9 @@ def test_catalog_structure():
 def test_catalog_counts():
     cat = catalog.load_yaml(ROOT)
     ids = [i["id"] for i in cat["indicators"]]
-    assert len(ids) == len(set(ids)) == 96
+    assert len(ids) == len(set(ids)) == 97
     per_block = {b: sum(1 for i in cat["indicators"] if i["block"] == b) for b in S.BLOCKS}
-    assert per_block == {"mkt": 18, "prt": 11, "flt": 16, "ren": 15, "eco": 18, "ele": 5, "reg": 5, "fct": 8}
+    assert per_block == {"mkt": 18, "prt": 11, "flt": 16, "ren": 15, "eco": 19, "ele": 5, "reg": 5, "fct": 8}
 
 
 def test_catalog_detects_broken_entry():

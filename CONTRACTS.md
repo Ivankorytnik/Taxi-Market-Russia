@@ -155,6 +155,7 @@ tests/test_*.py                    pytest для конвейера
 | Ключ | Значения |
 |---|---|
 | `basis` | `bank_cards`, `official`, `calc`, `trips`, `turnover`, `gtv`, `records`, `permits`, `vehicles` |
+| `payer` | `individuals`, `legal` (ставка НПД, eco.npd_rate; добавлено интегратором 2026-12-17) |
 | `stat` | `avg`, `median`, `min`, `max` |
 | `legal_form` | `selfemployed` (НПД), `ie` (ИП), `legal` (юрлицо) |
 | `powertrain` | `ice`, `hev`, `phev`, `erev`, `bev`, `cng`, `lpg` |
