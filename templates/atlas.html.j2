@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<style data-vendor="tabulator-css">{{ tabulator_css }}</style>
+<style>{{ css }}</style>
+</head>
+<body>
+<div id="banner-synth" class="banner banner-red" hidden>СИНТЕТИЧЕСКИЕ ДАННЫЕ. Все числа выдуманы генератором для проверки интерфейса и не отражают рынок.</div>
+<header id="header" class="top">
+  <div class="top-row">
+    <h1>Атлас рынка такси России</h1>
+    <label>Период <select id="sel-period"></select></label>
+    <label>Территория <select id="sel-geo"></select></label>
+    <span id="completeness" class="pill"></span>
+  </div>
+  <div id="version" class="muted"></div>
+  <nav id="nav"></nav>
+</header>
+<main>
+<section id="kpi" data-sec="kpi"><h2>Ключевые показатели</h2><div id="kpi-body" class="kpi-grid"></div></section>
+<section id="map" data-sec="map"><h2>Карта</h2>
+  <div class="controls">
+    <label>Показатель <select id="sel-ind"></select></label>
+    <label>Вид <select id="sel-mode"><option value="abs">абсолют</option><option value="per1000">на 1 000 жителей</option><option value="yoy">изменение г/г</option></select></label>
+    <label><input type="checkbox" id="chk-cities"> города 300k+</label>
+    <span id="map-info" class="muted"></span>
+  </div>
+  <div id="map-stub-note" class="banner banner-amber" hidden>Карта-заглушка: условные плитки по федеральным округам, не границы. Реальная карта появится из maps/regions.topo.json.</div>
+  <div id="map-chart" class="chart tall"></div>
+  <div class="legend-nodata"><span class="swatch-hatch"></span> нет данных</div>
+  <p id="map-missing" class="muted"></p>
+  <p class="muted">Границы субъектов: © участники <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, ODbL 1.0</p>
+</section>
+<section id="market" data-sec="market"><h2>Рынок</h2><div id="market-body"></div></section>
+<section id="regions" data-sec="regions"><h2>Регионы</h2><div id="regions-body"></div></section>
+<section id="cities" data-sec="cities"><h2>Города 300k+</h2><div id="cities-body"></div></section>
+<section id="aggregators" data-sec="aggregators"><h2>Участники и агрегаторы</h2><div id="aggregators-body"></div></section>
+<section id="fleet" data-sec="fleet"><h2>Автопарк</h2><div id="fleet-body"></div></section>
+<section id="renewal" data-sec="renewal"><h2>Обновление парка</h2><div id="renewal-body"></div></section>
+<section id="economics" data-sec="economics"><h2>Экономика и TCO</h2><div id="economics-body"></div></section>
+<section id="electrification" data-sec="electrification"><h2>Электрификация</h2><div id="electrification-body"></div></section>
+<section id="regulation" data-sec="regulation"><h2>Регулирование</h2><div id="regulation-body"></div></section>
+<section id="forecast" data-sec="forecast"><h2>Прогнозы до 2030 года</h2><div id="forecast-body"></div></section>
+<section id="methodology" data-sec="methodology"><h2>Методология</h2><div id="methodology-body"></div></section>
+<section id="sources" data-sec="sources"><h2>Реестр источников</h2><div id="sources-body"></div></section>
+<section id="errata" data-sec="errata"><h2>Журнал исправлений</h2><div id="errata-body"></div></section>
+</main>
+<footer>
+  <p id="foot-version"></p>
+  <p>Границы субъектов: © участники <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>, ODbL 1.0.
+  Субъекты без открытых границ OSM на карте не показаны; их данные — в таблицах.</p>
+  <p class="muted">Метки: Ф — факт, Р — расчёт, О — оценка (диапазон min–max по методам или источникам), Г — гипотеза (не подтверждено). Отсутствие данных не равно нулю.</p>
+</footer>
+<script type="application/json" id="atlas-data">{{ data_json }}</script>
+<script type="application/json" id="atlas-map">{{ map_json }}</script>
+<script data-vendor="echarts">{{ echarts_js }}</script>
+<script data-vendor="tabulator">{{ tabulator_js }}</script>
+<script data-vendor="topojson-client">{{ topojson_js }}</script>
+<script id="atlas-app">{{ app_js }}</script>
+</body>
+</html>

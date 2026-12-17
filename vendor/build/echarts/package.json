@@ -1,0 +1,14 @@
+{
+  "name": "taxi-atlas-echarts-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Выборочная сборка ECharts для атласа (CONTRACTS.md §10.4)",
+  "dependencies": {
+    "echarts": "6.1.0",
+    "tabulator-tables": "6.7.1",
+    "topojson-client": "3.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.5"
+  }
+}
