@@ -1,0 +1,1025 @@
+{
+  "name": "taxi-market-russia",
+  "title": "Taxi Market Russia — данные атласа рынка такси РФ",
+  "description": "Опубликованный слой данных (data/published) и справочники (data/reference). Контракт — CONTRACTS.md.",
+  "version": "1.0.0-contract",
+  "profile": "tabular-data-package",
+  "licenses": [
+    {
+      "name": "TBD",
+      "title": "Лицензия данных не выбрана владельцем; см. DECISIONS.md"
+    }
+  ],
+  "resources": [
+    {
+      "name": "indicators",
+      "profile": "tabular-data-resource",
+      "title": "Показатели (длинный формат)",
+      "path": "published/indicators.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "indicator_id",
+            "type": "string",
+            "description": "id из data/indicators.yml",
+            "constraints": {
+              "required": true,
+              "pattern": "^(mkt|prt|flt|ren|eco|ele|reg|fct)\\.[a-z0-9_]+$"
+            }
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "description": "YYYY | YYYYQn | YYYY-MM | YYYY-MM-DD | YYYY-MM..YYYY-MM (CONTRACTS.md §3)",
+            "constraints": {
+              "required": true,
+              "pattern": "^(\\d{4}|\\d{4}Q[1-4]|\\d{4}-(0[1-9]|1[0-2])|\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])|\\d{4}-(0[1-9]|1[0-2])\\.\\.\\d{4}-(0[1-9]|1[0-2]))$"
+            }
+          },
+          {
+            "name": "geo_code",
+            "type": "string",
+            "description": "код территории (CONTRACTS.md §4)",
+            "constraints": {
+              "required": true,
+              "pattern": "^(RU|WORLD|FD-[A-Z]{3}|RU-[A-Z]{2,3}|RU-[A-Z]{2,3}\\.[a-z0-9-]+)$"
+            }
+          },
+          {
+            "name": "dims",
+            "type": "string",
+            "description": "разрезы key=value через ';', ключи по алфавиту; пусто — итог",
+            "constraints": {
+              "pattern": "^([a-z_]+=[A-Za-z0-9_.\\-]+(;[a-z_]+=[A-Za-z0-9_.\\-]+)*)?$"
+            }
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "значение; пусто только для строки «нет данных»"
+          },
+          {
+            "name": "value_min",
+            "type": "number",
+            "description": "нижняя граница диапазона"
+          },
+          {
+            "name": "value_max",
+            "type": "number",
+            "description": "верхняя граница диапазона"
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "description": "единица, дословно как в каталоге",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "description": "тип значения (Д2); пусто только для строки «нет данных»",
+            "constraints": {
+              "enum": [
+                "факт",
+                "расчёт",
+                "оценка",
+                "гипотеза"
+              ]
+            }
+          },
+          {
+            "name": "confidence",
+            "type": "string",
+            "description": "достоверность (Д2)",
+            "constraints": {
+              "enum": [
+                "высокая",
+                "средняя",
+                "низкая"
+              ]
+            }
+          },
+          {
+            "name": "method_id",
+            "type": "string",
+            "description": "ссылка на методику; обязательно для оценка и расчёт",
+            "constraints": {
+              "pattern": "^[a-z0-9_]+\\.[a-z0-9][a-z0-9_-]*$"
+            }
+          },
+          {
+            "name": "source_id",
+            "type": "string",
+            "description": "id источника(ов) из реестра через ';'",
+            "constraints": {
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}(;[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60})*$"
+            }
+          },
+          {
+            "name": "source_page",
+            "type": "string",
+            "description": "страница/таблица/раздел документа"
+          },
+          {
+            "name": "as_of",
+            "type": "string",
+            "description": "дата проверки значения по источнику ГГГГ-ММ-ДД",
+            "constraints": {
+              "required": true,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string",
+            "description": "примечания; «нет данных: …», «ноль подтверждён», цитата определения"
+          }
+        ],
+        "missingValues": [
+          ""
+        ]
+      }
+    },
+    {
+      "name": "regulations",
+      "profile": "tabular-data-resource",
+      "title": "Нормы регулирования",
+      "path": "published/regulations.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "norm_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9][a-z0-9-]{2,60}$"
+            }
+          },
+          {
+            "name": "level",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "federal",
+                "regional",
+                "municipal"
+              ]
+            }
+          },
+          {
+            "name": "geo_code",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^(RU|WORLD|FD-[A-Z]{3}|RU-[A-Z]{2,3}|RU-[A-Z]{2,3}\\.[a-z0-9-]+)$"
+            }
+          },
+          {
+            "name": "topic",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "localization",
+                "permits",
+                "registry",
+                "insurance",
+                "medical_waybill",
+                "driver_requirements",
+                "color_marking",
+                "aggregators",
+                "self_employed",
+                "subsidies",
+                "social_taxi",
+                "ev",
+                "tariffs",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "doc_type",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "ФЗ",
+                "указ",
+                "ПП РФ",
+                "приказ",
+                "закон субъекта",
+                "постановление субъекта",
+                "приказ субъекта",
+                "муниципальный акт",
+                "проект",
+                "другое"
+              ]
+            }
+          },
+          {
+            "name": "doc_number",
+            "type": "string",
+            "description": "номер и дата документа как в реквизитах"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "adopted",
+            "type": "string",
+            "constraints": {
+              "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+            }
+          },
+          {
+            "name": "effective_from",
+            "type": "string",
+            "constraints": {
+              "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+            }
+          },
+          {
+            "name": "effective_to",
+            "type": "string",
+            "constraints": {
+              "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+            }
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "действует",
+                "принят, не вступил",
+                "проект",
+                "утратил силу",
+                "приостановлен"
+              ]
+            }
+          },
+          {
+            "name": "summary",
+            "type": "string",
+            "description": "суть своими словами, ≤ 300 символов",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "source_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}(;[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60})*$"
+            }
+          },
+          {
+            "name": "as_of",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "norm_id",
+          "geo_code"
+        ]
+      }
+    },
+    {
+      "name": "sources",
+      "profile": "tabular-data-resource",
+      "title": "Реестр источников (склейка sources/registry/*.csv)",
+      "path": "published/sources.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "source_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}$"
+            }
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "format": "uri",
+            "description": "прямая ссылка на документ (Д4)",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "org",
+            "type": "string",
+            "description": "организация-автор",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "doc_type",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "отчёт",
+                "финотчётность",
+                "пресс-релиз",
+                "статья СМИ",
+                "НПА",
+                "набор данных",
+                "реестр",
+                "сайт компании",
+                "презентация",
+                "справочник",
+                "другое"
+              ]
+            }
+          },
+          {
+            "name": "published",
+            "type": "string",
+            "description": "дата публикации ГГГГ[-ММ[-ДД]]",
+            "constraints": {
+              "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+            }
+          },
+          {
+            "name": "checked",
+            "type": "string",
+            "description": "дата проверки ГГГГ-ММ-ДД",
+            "constraints": {
+              "required": true,
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "access",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "открыт",
+                "частично",
+                "заблокирован",
+                "платный"
+              ]
+            }
+          },
+          {
+            "name": "primary",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "первичный",
+                "вторичный"
+              ]
+            }
+          },
+          {
+            "name": "license",
+            "type": "string",
+            "description": "лицензия/условия использования, если известны"
+          },
+          {
+            "name": "archive_url",
+            "type": "string",
+            "description": "копия в Wayback/archive.today, если сделана"
+          },
+          {
+            "name": "raw_path",
+            "type": "string",
+            "description": "путь снимка в sources/raw/"
+          },
+          {
+            "name": "sha256",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "source_id"
+        ]
+      }
+    },
+    {
+      "name": "federal_districts",
+      "profile": "tabular-data-resource",
+      "title": "Федеральные округа",
+      "path": "reference/federal_districts.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "geo_code",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^FD-[A-Z]{3}$"
+            }
+          },
+          {
+            "name": "name_ru",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "source_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "geo_code"
+        ]
+      }
+    },
+    {
+      "name": "regions",
+      "profile": "tabular-data-resource",
+      "title": "Субъекты РФ (89)",
+      "path": "reference/regions.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "geo_code",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^RU-[A-Z]{2,3}$"
+            }
+          },
+          {
+            "name": "iso_official",
+            "type": "integer",
+            "description": "1 — код из ISO 3166-2:RU; 0 — код проекта",
+            "constraints": {
+              "required": true,
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "name_ru",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "name_short",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "subject_type",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "республика",
+                "край",
+                "область",
+                "город федерального значения",
+                "автономная область",
+                "автономный округ"
+              ]
+            }
+          },
+          {
+            "name": "fd_code",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^FD-[A-Z]{3}$"
+            }
+          },
+          {
+            "name": "oktmo",
+            "type": "string",
+            "description": "код ОКТМО субъекта, 8 цифр",
+            "constraints": {
+              "pattern": "^\\d{8}$"
+            }
+          },
+          {
+            "name": "okato",
+            "type": "string",
+            "description": "код ОКАТО субъекта, 2 цифры",
+            "constraints": {
+              "pattern": "^\\d{2}$"
+            }
+          },
+          {
+            "name": "population_2025",
+            "type": "integer",
+            "description": "постоянное население на 01.01.2025, чел."
+          },
+          {
+            "name": "population_2026",
+            "type": "integer",
+            "description": "постоянное население на 01.01.2026, чел."
+          },
+          {
+            "name": "population_source_id",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}(;[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60})*$"
+            }
+          },
+          {
+            "name": "on_map",
+            "type": "integer",
+            "description": "1 — есть геометрия в maps/regions.topo.json",
+            "constraints": {
+              "required": true,
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "capital_geo_code",
+            "type": "string",
+            "constraints": {
+              "pattern": "^RU-[A-Z]{2,3}\\.[a-z0-9-]+$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "geo_code"
+        ],
+        "foreignKeys": [
+          {
+            "fields": "fd_code",
+            "reference": {
+              "resource": "federal_districts",
+              "fields": "geo_code"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "cities",
+      "profile": "tabular-data-resource",
+      "title": "Города 300 тыс.+",
+      "path": "reference/cities.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "geo_code",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^RU-[A-Z]{2,3}\\.[a-z0-9-]+$"
+            }
+          },
+          {
+            "name": "name_ru",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "region_code",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^RU-[A-Z]{2,3}$"
+            }
+          },
+          {
+            "name": "is_federal_city",
+            "type": "integer",
+            "constraints": {
+              "required": true,
+              "enum": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "name": "oktmo",
+            "type": "string",
+            "constraints": {
+              "pattern": "^\\d{8}$"
+            }
+          },
+          {
+            "name": "lat",
+            "type": "number",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "lon",
+            "type": "number",
+            "description": "−180…180; Чукотка может быть < 0",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "population_2025",
+            "type": "integer"
+          },
+          {
+            "name": "population_2026",
+            "type": "integer"
+          },
+          {
+            "name": "pop_group",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "1000+",
+                "500-999",
+                "400-499",
+                "300-399"
+              ]
+            }
+          },
+          {
+            "name": "population_source_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}(;[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60})*$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "geo_code"
+        ],
+        "foreignKeys": [
+          {
+            "fields": "region_code",
+            "reference": {
+              "resource": "regions",
+              "fields": "geo_code"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "vehicles",
+      "profile": "tabular-data-resource",
+      "title": "Марки и модели",
+      "path": "reference/vehicles.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "model_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$"
+            }
+          },
+          {
+            "name": "make_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          {
+            "name": "make_name",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "model_name",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "aliases",
+            "type": "string",
+            "description": "варианты написания через '|'"
+          },
+          {
+            "name": "vehicle_class",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D",
+                "E",
+                "J",
+                "M",
+                "unknown"
+              ]
+            }
+          },
+          {
+            "name": "powertrain",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "ice",
+                "hev",
+                "phev",
+                "erev",
+                "bev",
+                "cng",
+                "lpg",
+                "unknown"
+              ]
+            }
+          },
+          {
+            "name": "brand_country",
+            "type": "string",
+            "description": "страна бренда"
+          },
+          {
+            "name": "assembly_in_ru",
+            "type": "string",
+            "constraints": {
+              "enum": [
+                "да",
+                "нет",
+                "нет данных"
+              ]
+            }
+          },
+          {
+            "name": "localization_status",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "listed",
+                "not_listed",
+                "unknown"
+              ]
+            }
+          },
+          {
+            "name": "localization_listed_from",
+            "type": "string",
+            "constraints": {
+              "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"
+            }
+          },
+          {
+            "name": "localization_source_id",
+            "type": "string",
+            "constraints": {
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}(;[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60})*$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "model_id"
+        ]
+      }
+    },
+    {
+      "name": "aggregators",
+      "profile": "tabular-data-resource",
+      "title": "Агрегаторы и службы заказа",
+      "path": "reference/aggregators.csv",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "dialect": {
+        "delimiter": ",",
+        "quoteChar": "\"",
+        "header": true
+      },
+      "schema": {
+        "fields": [
+          {
+            "name": "aggregator_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          {
+            "name": "name_ru",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "brand",
+            "type": "string"
+          },
+          {
+            "name": "entity_type",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "enum": [
+                "агрегатор",
+                "служба заказа",
+                "таксопарк",
+                "лизингодатель",
+                "другое"
+              ]
+            }
+          },
+          {
+            "name": "legal_name",
+            "type": "string",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "inn",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^(\\d{10}|\\d{12})$"
+            }
+          },
+          {
+            "name": "ogrn",
+            "type": "string",
+            "constraints": {
+              "pattern": "^(\\d{13}|\\d{15})$"
+            }
+          },
+          {
+            "name": "parent_group",
+            "type": "string"
+          },
+          {
+            "name": "website",
+            "type": "string",
+            "format": "uri"
+          },
+          {
+            "name": "source_id",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60}(;[a-z0-9]+\\.[a-z0-9][a-z0-9-]{1,60})*$"
+            }
+          },
+          {
+            "name": "notes",
+            "type": "string"
+          }
+        ],
+        "missingValues": [
+          ""
+        ],
+        "primaryKey": [
+          "aggregator_id"
+        ]
+      }
+    }
+  ]
+}
