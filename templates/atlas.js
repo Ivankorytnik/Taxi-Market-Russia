@@ -19,6 +19,14 @@ const DIM_RU = { fleet_leasing: 'таксопарк в лизинге', selfempl
   maintenance: 'обслуживание', tires: 'шины', labor: 'оплата труда', other: 'прочее', energy: 'энергия',
   permits: 'по разрешениям', trips: 'по поездкам', official: 'официальная', avg: 'среднее', median: 'медиана' };
 
+Object.assign(DIM_RU, { bank_cards: 'по банковским картам', calc: 'расчёт', gtv: 'по GTV', turnover: 'по обороту', records: 'по записям',
+  permits: 'по разрешениям', vehicles: 'по автомобилям', ie: 'ИП', legal: 'юрлицо', individuals: 'физлица', min: 'минимум', max: 'максимум',
+  medical_waybill: 'предрейсовый осмотр', it_commission: 'IT-комиссия', parking: 'парковка', taxes: 'налоги', fleet_renewal: 'обновление парка',
+  lpg: 'пропан', ai92: 'АИ-92', ai95: 'АИ-95', dt: 'дизель', home: 'домашняя зарядка', fast_charge: 'быстрая зарядка', ac: 'AC', dc: 'DC',
+  passenger_cars: 'легковые', taxi: 'такси', ev: 'электромобили', leasing: 'лизинг', selfemployed: 'самозанятый' });
+const ORG_RU = { autostat: 'Автостат', meft: 'МЭФТ', 'obshchestvennyi-sovet-taksi': 'Общественный совет по такси', businesstat: 'Businesstat',
+  raex: 'RAEX', 'bank-russkii-standart': 'Банк Русский Стандарт', sberindex: 'СберИндекс', mintrans: 'Минтранс', minpromtorg: 'Минпромторг',
+  rosstat: 'Росстат', yandex: 'Яндекс', maxim: 'Максим', mos: 'Правительство Москвы' };
 // ---------- справочники ----------
 const regions = D.geo.regions, cities = D.geo.cities;
 const regByCode = {}; regions.forEach(r => { regByCode[r.code] = r; });
@@ -85,15 +93,19 @@ series.forEach(a => a.sort((x, y) => (PEND[R.p[x]] < PEND[R.p[y]] ? -1 : PEND[R.
 const defDimsCache = {};
 function defDims(ind) {   // индекс dims по умолчанию для показателя
   if (ind.idx in defDimsCache) return defDimsCache[ind.idx];
+  // §3/§11: значение показателя без разреза (пустой dims); для сценариев — базовый сценарий без прочих разрезов;
+  // иначе null: показатель есть только в разрезах, произвольный разрез вместо итога не подставляется.
   const c = dimsCountI.get(ind.idx); let best = null;
   if (c) {
     if (c.has(0)) best = 0;
-    else {
-      let bc = -1;
-      c.forEach((n, d) => { const pref = DD[d].indexOf('scenario=base') >= 0 ? 1e6 : 0; if (n + pref > bc) { bc = n + pref; best = d; } });
-    }
+    else if (dIndex['scenario=base'] != null && c.has(dIndex['scenario=base'])) best = dIndex['scenario=base'];
   }
   return (defDimsCache[ind.idx] = best);
+}
+function onlyInDims(ind) { return dimsCountI.has(ind.idx) && defDims(ind) == null; }
+function secName(ind) { const s = SECTIONS.find(x => x[0] === ind.section); return s ? s[1] : ind.section; }
+function onlyDimsHTML(ind) {
+  return 'есть только в разрезах (см. раздел <a href="#" class="seclink" data-sec="' + esc(ind.section) + '">«' + esc(secName(ind)) + '»</a>)';
 }
 function bucketMatch(b, P) { return b != null && (P.length === 4 ? b.slice(0, 4) === P : b === P); }
 function rowFor(ind, g, d, P) {
@@ -184,6 +196,11 @@ function dimLabel(dstr) {
     if (k === 'make') { if (o.model) return; out.push(makeName[v] || v); }
     else if (k === 'model') out.push(modelInfo[v] ? (modelInfo[v].make_name + ' ' + modelInfo[v].name) : v);
     else if (k === 'aggregator') out.push(aggName[v] || v);
+    else if (k === 'org') out.push('источник: ' + (ORG_RU[v] || v));
+    else if (k === 'age_band') out.push('возраст ' + v.replace('-', '–') + (v.slice(-1) === '+' ? ' лет' : ' лет'));
+    else if (k === 'year_band') out.push('выпуск ' + v.replace('-', '–'));
+    else if (k === 'vehicle_class') out.push('класс ' + v);
+    else if (k === 'stat') out.push(DIM_RU[v] || v);
     else out.push(DIM_RU[v] || v);
   });
   return out.join(', ');
@@ -221,16 +238,30 @@ document.addEventListener('click', e => {
 // ---------- состояние и адрес ----------
 const mapInds = IND.filter(i => i.map && geosOfI.has(i.idx));
 const mapIndsAll = IND.filter(i => i.map);
-const state = { period: META.default_period, geo: 'RU', ind: null, sec: null, mode: 'abs', cities: false };
+const state = { period: META.default_period, geo: 'RU', ind: null, indAuto: true, sec: null, mode: 'abs', cities: false };
+// число регионов на карте со значением за период P (правило §3); второе число — с учётом «последнего известного»
+function regCount(ind, P) {
+  let n = 0, nl = 0; const d = defDims(ind), eP = effP(ind, P);
+  regions.forEach(rg => {
+    if (!rg.on_map || d == null) return;
+    const r = rowFor(ind, gIndex[rg.code], d, eP);
+    if (r != null && R.v[r] != null) n++;
+    else if (ind.period_type === 'point' && lastKnown(ind, gIndex[rg.code], d, eP) != null) nl++;
+  });
+  return { n, nl };
+}
 function pickDefaultInd() {
-  const withData = mapIndsAll.filter(i => hasAny(i, 'RU', state.period) || (geosOfI.get(i.idx) && geosOfI.get(i.idx).size > 3));
-  return (withData[0] || mapIndsAll[0] || IND[0]).id;
+  let best = null, bs = -1;
+  mapIndsAll.forEach(i => { const c = regCount(i, state.period), sc = c.n * 1000 + c.nl; if (sc > bs) { bs = sc; best = i; } });
+  return (best || IND[0]).id;
 }
 function readHash() {
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
   const p = q.get('period'); state.period = p && META.periods.indexOf(p) >= 0 ? p : META.default_period;
   const g = q.get('geo'); state.geo = g && (g === 'RU' || g === 'WORLD' || regByCode[g] || cityByCode[g] || fdByCode[g]) ? g : 'RU';
-  const i = q.get('ind'); state.ind = i && indById[i] ? i : (state.ind && indById[state.ind] ? state.ind : pickDefaultInd());
+  const i = q.get('ind');
+  if (i && indById[i]) { state.ind = i; state.indAuto = false; }
+  else if (state.indAuto || !state.ind || !indById[state.ind]) { state.ind = pickDefaultInd(); state.indAuto = true; }
   state.sec = q.get('sec') || null;
 }
 function writeHash() {
@@ -246,9 +277,17 @@ function chart(id, opt) {
   let c = charts[id];
   if (!c || c.isDisposed()) { c = charts[id] = echarts.init(el, null, { renderer: 'canvas' }); }
   opt.animation = false; opt.textStyle = { fontFamily: 'system-ui,sans-serif' };
+  if (opt.xAxis && !(opt.series || []).some(s => (s.data || []).some(v => v != null))) {
+    opt = { animation: false, title: [opt.title || { text: '' }, { text: 'нет данных', left: 'center', top: 'middle', textStyle: { color: '#9a9aa0', fontSize: 18, fontWeight: 'normal' } }] };
+  }
   c.setOption(opt, true); return c;
 }
-function periodsQ() { return META.periods.filter(p => /Q/.test(p)); }
+function periodsQ() {   // непрерывный ряд кварталов от первого явно заданного квартала в данных до периода сборки
+  const ex = DP.filter(p => /^\d{4}Q[1-4]$/.test(p)).sort(); if (!ex.length) return META.periods.filter(p => /Q/.test(p));
+  const out = []; let y = +ex[0].slice(0, 4), q = +ex[0][5]; const last = META.default_period;
+  while (/Q/.test(last) && (y + 'Q' + q) <= last && out.length < 40) { out.push(y + 'Q' + q); if (++q > 4) { q = 1; y++; } }
+  return out;
+}
 function seriesQ(ind, code, d, qs) {
   return qs.map(q => { const r = getRow(ind, code, d, q); return r == null || R.v[r] == null ? null : r; });
 }
@@ -268,14 +307,14 @@ function lineOpt(defs, qs, unit, titleText) {
     }
   });
   return { title: titleText ? { text: titleText, textStyle: { fontSize: 13 } } : undefined, tooltip: { trigger: 'axis' },
-    legend: { data: leg, bottom: 0 }, grid: { left: 60, right: 20, top: titleText ? 36 : 14, bottom: 40 },
+    legend: { data: leg, bottom: 0 }, grid: { left: 60, right: 20, top: titleText ? 56 : 30, bottom: 80 },
     xAxis: { type: 'category', data: qs.map(pLabel), axisLabel: { interval: 0, fontSize: 10, rotate: 30 } }, yAxis: { type: 'value', name: unit || '', scale: true }, series: ser };
 }
 function barOpt(names, vals, unit, horizontal, title) {
   const cat = { type: 'category', data: names, inverse: !!horizontal }, val = { type: 'value', name: unit || '' };
   return { title: title ? { text: title, textStyle: { fontSize: 13 } } : undefined, tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: horizontal ? 130 : 60, right: 30, top: title ? 36 : 14, bottom: horizontal ? 20 : 50, containLabel: false },
-    xAxis: horizontal ? val : cat, yAxis: horizontal ? cat : val,
+    grid: { left: horizontal ? 130 : 60, right: 40, top: title ? 56 : 30, bottom: horizontal ? 24 : 50, containLabel: false },
+    xAxis: horizontal ? Object.assign({ axisLabel: { hideOverlap: true } }, val) : cat, yAxis: horizontal ? cat : val,
     series: [{ type: 'bar', data: vals, itemStyle: { color: '#2a6fb0' }, label: { show: true, position: horizontal ? 'right' : 'top', formatter: p => p.value == null ? '' : fmt(p.value) } }] };
 }
 // значения по разрезам: [{label, d, r}]
@@ -319,7 +358,7 @@ function fillHeader() {
   $('#foot-version').textContent = $('#version').textContent;
   sp.addEventListener('change', () => setPeriod(sp.value));
   sg.addEventListener('change', () => setGeo(sg.value));
-  si.addEventListener('change', () => { state.ind = si.value; renderMapAndRegions(); writeHash(); });
+  si.addEventListener('change', () => { state.ind = si.value; state.indAuto = false; renderMapAndRegions(); writeHash(); });
   $('#sel-mode').addEventListener('change', e => { state.mode = e.target.value; renderMapAndRegions(); });
   $('#chk-cities').addEventListener('change', e => { state.cities = e.target.checked; renderMap(); });
 }
@@ -329,7 +368,11 @@ function goSec(s) {
   writeHash();
 }
 function renderHeader() {
-  $('#sel-period').value = state.period; $('#sel-geo').value = state.geo; $('#sel-ind').value = state.ind;
+  $('#sel-period').value = state.period; $('#sel-geo').value = state.geo;
+  const si = $('#sel-ind');
+  si.innerHTML = mapIndsAll.map(i => { const c = regCount(i, state.period);
+    return '<option value="' + i.id + '">' + esc(i.name_ru) + ' (' + esc(i.unit) + ') — регионов: ' + c.n + '</option>'; }).join('');
+  si.value = state.ind;
   const core = IND.filter(i => i.priority === 'core'); let n = 0;
   const g = 'RU';
   core.forEach(i => { const lv = i.geo_levels; const gg = lv.indexOf('country') >= 0 ? g : lv.indexOf('world') >= 0 ? 'WORLD' : null;
@@ -342,13 +385,14 @@ function renderHeader() {
 function kpiTile(ind) {
   const code = geoFor(ind, state.geo), d = defDims(ind), P = state.period;
   const eP = effP(ind, P);
+  const dimsOnly = d == null && onlyInDims(ind);
   const html = cellFor(ind, code, d, P);
   const r = getRow(ind, code, d, P);
   const dl = d != null && DD[d] ? dimLabel(DD[d]) : '';
   const sub = [geoName(code), eP !== P ? 'за ' + eP + ' г.' : '', dl].filter(Boolean).join(' · ');
   return '<div class="kpi"><div class="nm" title="' + esc(ind.definition) + '">' + esc(ind.name_ru) + '</div><div class="val">' + html +
     '</div><div class="sub">' + esc(ind.unit) + '</div><div class="sub">' + esc(sub) + '</div><div class="sub">' +
-    (r != null && R.v[r] != null ? yoyHTML(yoyPct(ind, code, d, P)) : '') + '</div></div>';
+    (dimsOnly ? onlyDimsHTML(ind) : r != null && R.v[r] != null ? yoyHTML(yoyPct(ind, code, d, P)) : '') + '</div></div>';
 }
 function renderKpi() { $('#kpi-body').innerHTML = IND.filter(i => i.kpi).map(kpiTile).join(''); }
 
@@ -413,8 +457,9 @@ function renderMap() {
     c.__bound = true;
     c.on('click', p => { if (p.seriesType === 'scatter') setGeo(p.name); else if (p.name && regByCode[p.name]) setGeo(p.name); });
   }
-  const mp = $('#map-info'); mp.textContent = ind.name_ru + ', ' + pLabel(effP(ind, P)) + ', ' + modeUnit(ind) + '. Регионов с данными: ' + data.length + ' из ' +
-    regions.filter(r => r.on_map).length + '. ' + (state.mode === 'per1000' && !ind.additive ? 'Для неаддитивного показателя пересчёт на жителей условен. ' : '');
+  const mp = $('#map-info'); mp.innerHTML = esc(ind.name_ru + ', ' + pLabel(effP(ind, P)) + ', ' + modeUnit(ind) + '. Регионов с данными: ' + data.length + ' из ' +
+    regions.filter(r => r.on_map).length + '. ' + (state.mode === 'per1000' && !ind.additive ? 'Для неаддитивного показателя пересчёт на жителей условен. ' : '')) +
+    (onlyInDims(ind) ? ' ' + onlyDimsHTML(ind) + '.' : '');
   const miss = regions.filter(r => !r.on_map).map(r => r.name);
   $('#map-missing').textContent = miss.length ? 'Нет на карте (нет открытых границ), данные — в таблицах: ' + miss.join(', ') + '.' : 'Нет на карте (нет открытых границ): все субъекты с границами.';
 }
@@ -432,7 +477,7 @@ function regionRows() {
 }
 function renderRegions() {
   const ind = indById[state.ind], rows = regionRows();
-  $('#regions-title').textContent = ind.name_ru + ', ' + pLabel(effP(ind, state.period)) + ', ' + ind.unit;
+  $('#regions-title').innerHTML = esc(ind.name_ru + ', ' + pLabel(effP(ind, state.period)) + ', ' + ind.unit) + (onlyInDims(ind) ? '. ' + onlyDimsHTML(ind) + '.' : '');
   const top = rows.filter(r => r.val != null).sort((a, b) => b.val - a.val).slice(0, 15);
   chart('regions-chart', barOpt(top.map(r => r.name), top.map(r => r.val), ind.unit, true, 'Рейтинг: первые 15 субъектов'));
   const w = tables.regions;
@@ -445,16 +490,16 @@ function highlightRegion() {
 }
 function initRegionsTable() {
   $('#regions-body').innerHTML = '<p id="regions-title" class="muted"></p><div class="controls"><input type="text" id="reg-filter" placeholder="Поиск по названию">' +
-    '<span class="muted">Клик по строке выбирает регион и фильтрует таблицу городов.</span></div><div class="grid2"><div id="regions-table"></div><div id="regions-chart" class="chart" style="height:420px"></div></div>';
+    '<span class="muted">Клик по строке выбирает регион и фильтрует таблицу городов.</span></div><div class="grid-reg"><div id="regions-table"></div><div id="regions-chart" class="chart" style="height:420px"></div></div>';
   const numCol = (title, field, dec) => ({ title, field, hozAlign: 'right', sorter: 'number', sorterParams: { alignEmptyValues: 'bottom' },
     formatter: c => { const v = c.getValue(); return v == null ? '<span class="nd">нет данных</span>' : fmt(v, dec); } });
   const w = mkTable('regions', '#regions-table', { height: 420, index: 'code', data: [], columns: [
     { title: 'Субъект', field: 'name', minWidth: 160, formatter: c => { const d = c.getData(); return esc(d.name) + (d.on_map ? '' : ' <span class="muted">(нет на карте)</span>'); } },
-    { title: 'ФО', field: 'fd', width: 130 },
-    Object.assign(numCol('Население', 'pop', 0), { width: 100 }),
-    { title: 'Значение', field: 'val', hozAlign: 'right', sorter: 'number', sorterParams: { alignEmptyValues: 'bottom' }, formatter: c => c.getData().vh, width: 190 },
-    Object.assign(numCol('на 1 000 жит.', 'per1000', 2), { width: 110 }),
-    Object.assign(numCol('г/г, %', 'yoy', 1), { width: 80 })] });
+    { title: 'ФО', field: 'fd', width: 120 },
+    Object.assign(numCol('Население', 'pop', 0), { width: 95 }),
+    { title: 'Значение', field: 'val', hozAlign: 'right', sorter: 'number', sorterParams: { alignEmptyValues: 'bottom' }, formatter: c => c.getData().vh, width: 150 },
+    Object.assign(numCol('на 1 000', 'per1000', 2), { width: 100 }),
+    Object.assign(numCol('г/г, %', 'yoy', 1), { width: 90 })] });
   w.t.on('rowClick', (e, row) => setGeo(row.getData().code));
   $('#reg-filter').addEventListener('input', e => { const v = e.target.value.toLowerCase();
     onBuilt(w, () => w.t.setFilter(row => row.name.toLowerCase().indexOf(v) >= 0)); });
@@ -519,6 +564,12 @@ function indTable(sec, filterFn, geoCode) {
       return;
     }
     const ds = Array.from(m.keys()).sort((a, b) => DD[a] < DD[b] ? -1 : 1);
+    if (ds.length > 1 && ds.every(d => { const r = getRow(ind, code, d, P); return r == null || R.v[r] == null; })) {
+      let lk = null; ds.forEach(d => { const r = lastKnown(ind, gIndex[code], d, effP(ind, P)); if (r != null && (lk == null || PEND[R.p[r]] > PEND[R.p[lk]])) lk = r; });
+      html += '<tr><td title="' + esc(ind.definition) + '">' + esc(ind.name_ru) + tag + terr + '<div class="muted">разрезов: ' + ds.length + ', во всех нет данных за период</div></td><td class="num"><span class="nd">нет данных</span>' +
+        (lk != null && ind.period_type === 'point' ? ' <span class="last">последнее: ' + esc(DP[R.p[lk]]) + '</span>' : '') + '</td><td>' + esc(ind.unit) + '</td><td></td></tr>';
+      return;
+    }
     const shown = ds.slice(0, 12);
     shown.forEach((d, k) => {
       const r = getRow(ind, code, d, P);
@@ -547,8 +598,8 @@ function renderMarket() {
   const row = y => [1, 2, 3, 4].map(q => { const r = getRow(ind, g, null, y + 'Q' + q); return r != null && R.v[r] != null ? R.v[r] : null; });
   const ys = Array.from(new Set(META.periods.filter(p => /Q/.test(p)).map(p => p.slice(0, 4))));
   chart('mkt-yoy', { title: { text: 'Поездки по кварталам: год к году (' + geoName(g) + ')', textStyle: { fontSize: 13 } }, tooltip: { trigger: 'axis' }, legend: { bottom: 0 },
-    grid: { left: 60, right: 20, top: 36, bottom: 40 }, xAxis: { type: 'category', data: ['I кв.', 'II кв.', 'III кв.', 'IV кв.'] }, yAxis: { type: 'value', name: 'млн поездок' },
-    series: ys.map((y, k) => ({ name: y, type: 'bar', data: row(y), itemStyle: { color: PAL[k] } })) });
+    grid: { left: 60, right: 20, top: 56, bottom: 50 }, xAxis: { type: 'category', data: ['I кв.', 'II кв.', 'III кв.', 'IV кв.'] }, yAxis: { type: 'value', name: 'млн поездок' },
+    series: ys.filter(y => row(y).some(v => v != null)).map((y, k) => ({ name: y, type: 'bar', data: row(y), itemStyle: { color: PAL[k] } })) });
 }
 function initMarket() {
   $('#market-body').innerHTML = '<div class="grid2">' + chartBox('mkt-turn') + chartBox('mkt-yoy') + '</div><div id="market-table"></div>';
@@ -561,7 +612,8 @@ function renderAggregators() {
   let cs = cities.filter(c => !c.federal);
   if (regByCode[state.geo]) cs = cs.filter(c => c.region === state.geo); else if (cityByCode[state.geo]) cs = cs.filter(c => c.code === state.geo);
   let h = '<h3>Присутствие агрегаторов по городам (' + pLabel(effP(ind || {}, P)) + ')</h3>';
-  if (!ind || !aggs.length) h += '<p class="nd">нет данных</p>';
+  const anyPres = ind && cs.some(c => aggs.some(a => { const r = getRow(ind, c.code, dIndex['aggregator=' + a.id], P); return r != null && R.v[r] != null; }));
+  if (!ind || !aggs.length || !anyPres) h += '<p class="nd">нет данных за выбранный период</p>';
   else {
     h += '<div style="max-height:380px;overflow:auto"><table class="t matrix"><thead><tr><th>Город</th>' + aggs.map(a => '<th class="c">' + esc(a.name) + '</th>').join('') + '</tr></thead><tbody>';
     cs.forEach(c => { h += '<tr><td>' + esc(c.name) + '</td>' + aggs.map(a => {
@@ -640,7 +692,7 @@ function drawTcoItems() {
     (items[o.cost_item] = items[o.cost_item] || {})[o.position] = R.v[r]; });
   const keys = Object.keys(items);
   chart('eco-items', { title: { text: 'Структура затрат, руб./км', textStyle: { fontSize: 13 } }, tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } }, legend: { bottom: 0 },
-    grid: { left: 150, right: 20, top: 36, bottom: 40 }, xAxis: { type: 'value' }, yAxis: { type: 'category', data: pos.map(p => DIM_RU[p]) },
+    grid: { left: 150, right: 20, top: 56, bottom: 50 }, xAxis: { type: 'value' }, yAxis: { type: 'category', data: pos.map(p => DIM_RU[p]) },
     series: keys.map((k, i) => ({ name: DIM_RU[k] || k, type: 'bar', stack: 'tco', data: pos.map(p => items[k][p] == null ? null : items[k][p]), itemStyle: { color: PAL[i % PAL.length] } })) });
 }
 function renderElectrification() {
@@ -665,6 +717,7 @@ function renderRegulation() {
   $('#reg-topic').addEventListener('change', e => { regTopic = e.target.value; renderRegulation(); });
   $('#reg-all').addEventListener('change', e => { regAll = e.target.checked; renderRegulation(); });
 }
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.seclink'); if (a) { e.preventDefault(); goSec(a.dataset.sec); } });
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.srclink'); if (a) { e.preventDefault(); gotoSource(a.dataset.src); } });
 
 // прогноз
@@ -688,7 +741,7 @@ function renderForecast() {
   if (!ys.length) { $('#fct-table').innerHTML = '<p class="nd">нет данных (' + esc(geoName(code)) + ')</p>'; chart('fct-chart', { title: { text: 'нет данных' } }); return; }
   const ser = order.filter(s => byScen[s]).map((s, k) => ({ name: DIM_RU[s], type: 'line', symbolSize: 6, itemStyle: { color: ['#c62828', '#2a6fb0', '#2e7d32'][k] }, lineStyle: { color: ['#c62828', '#2a6fb0', '#2e7d32'][k] },
     data: ys.map(y => { const r = (byScen[s] || []).find(x => DP[R.p[x]] === y); return r != null && R.v[r] != null ? R.v[r] : null; }) }));
-  chart('fct-chart', { title: { text: ind.name_ru + ', ' + geoName(code), textStyle: { fontSize: 13 } }, tooltip: { trigger: 'axis' }, legend: { bottom: 0 }, grid: { left: 60, right: 20, top: 36, bottom: 40 },
+  chart('fct-chart', { title: { text: ind.name_ru + ', ' + geoName(code), textStyle: { fontSize: 13 } }, tooltip: { trigger: 'axis' }, legend: { bottom: 0 }, grid: { left: 60, right: 20, top: 56, bottom: 50 },
     xAxis: { type: 'category', data: ys }, yAxis: { type: 'value', name: ind.unit, scale: true }, series: ser });
   $('#fct-table').innerHTML = '<table class="t"><thead><tr><th>Год</th>' + order.map(s => '<th class="num">' + DIM_RU[s] + '</th>').join('') + '</tr></thead><tbody>' +
     ys.map(y => '<tr><td>' + y + '</td>' + order.map(s => { const r = (byScen[s] || []).find(x => DP[R.p[x]] === y); return '<td class="num">' + numHTML(r == null ? null : r) + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table>';
@@ -715,7 +768,7 @@ function renderAll() {
   highlightRegion();
   api.lastRenderMs = performance.now() - t0;
 }
-function setPeriod(p) { state.period = p; writeHash(); renderAll(); }
+function setPeriod(p) { state.period = p; if (state.indAuto) state.ind = pickDefaultInd(); writeHash(); renderAll(); }
 function setGeo(g) {
   state.geo = g; writeHash();
   const t0 = performance.now();

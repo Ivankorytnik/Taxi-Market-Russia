@@ -177,6 +177,11 @@ def build_payload(ds: dict, period: str, root: Path, git_commit: str, built_at: 
     py = period_key(period)
     periods = sorted({p for p in periods_seen | {period}
                       if period_key(p) <= py and (_Q.match(p) or (_Y.match(p) and int(p) < py[0]))}, key=period_key)
+    # кварталы-«корзины» старых точечных значений (2022Q4 из «2022») в выбор периода не попадают:
+    # ряд начинается с первого квартала, заданного в данных явно
+    explicit_q = sorted(period_key(per) for _, _, _, per, _ in items if _Q.match(per))
+    if explicit_q:
+        periods = [p for p in periods if not _Q.match(p) or period_key(p) >= explicit_q[0]]
 
     regions = [{"code": r["geo_code"], "name": r.get("name_short") or r["name_ru"], "fd": r["fd_code"],
                 "pop": _num(r.get("population_2026")) or _num(r.get("population_2025")),

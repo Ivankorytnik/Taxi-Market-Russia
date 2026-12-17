@@ -185,3 +185,47 @@ def test_a3_headless(preview):
         assert after == len([c for c in page.evaluate("window.__atlas.cities") if c["region"] == "RU-SVE"])
         assert page.locator("#cities-table .tabulator-row").count() == after
         browser.close()
+
+
+# ---------------------------------------------------------------- реальные данные репозитория (Ф4, дефекты 1–2) ----
+@pytest.fixture(scope="module")
+def real_preview(tmp_path_factory) -> Path:
+    out = tmp_path_factory.mktemp("atlas-real") / "atlas-real.html"
+    build_mod.build(PERIOD, out, synthetic=False, root=ROOT, git_commit="real123", built_at="2026-12-20T12:00:00Z")
+    return out
+
+
+def test_real_kpi_and_map_default(real_preview):
+    """KPI берёт итог без разреза (или базовый сценарий), а не произвольный разрез; карта открывается на показателе с данными."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    exe = _chromium()
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(executable_path=exe, args=["--no-sandbox"]) if exe else pw.chromium.launch(args=["--no-sandbox"])
+        except Exception as e:  # noqa: BLE001
+            pytest.skip(f"нет Chromium: {e}")
+        errors: list[str] = []
+        page = browser.new_page(viewport={"width": 1400, "height": 900})
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(real_preview.as_uri())
+        page.wait_for_function("window.__atlas && window.__atlas.tables.cities && window.__atlas.tables.cities.built")
+        page.wait_for_timeout(300)
+        assert errors == []
+        tiles = {t["nm"]: t["text"] for t in page.evaluate(
+            "Array.from(document.querySelectorAll('#kpi-body .kpi')).map(k => ({nm: k.querySelector('.nm').textContent, text: k.textContent}))")}
+        demand = next(v for k, v in tiles.items() if k.startswith("Потребность в новых автомобилях"))
+        assert "электро" not in demand and "базовый" in demand and "≈" in demand
+        tco = next(v for k, v in tiles.items() if k.startswith("Совокупная стоимость владения на 1 км"))
+        assert "есть только в разрезах" in tco and "Belgee" not in tco and "лизинге" not in tco
+        # карта по умолчанию: показатель с наибольшим числом регионов, и оно > 0
+        st = page.evaluate("window.__atlas.state")
+        assert st["indAuto"] is True
+        counts = page.evaluate("""() => Array.from(document.querySelectorAll('#sel-ind option')).map(o => [o.value, +o.textContent.match(/регионов: (\\d+)/)[1]])""")
+        best = max(n for _, n in counts)
+        assert best > 0 and dict(counts)[st["ind"]] == best
+        assert "Регионов с данными: 0 " not in page.locator("#map-info").inner_text()
+        # смена периода и адрес
+        page.select_option("#sel-period", "2025Q3")
+        page.wait_for_timeout(300)
+        assert "period=2025Q3" in page.evaluate("location.hash") and errors == []
+        browser.close()

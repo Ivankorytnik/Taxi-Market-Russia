@@ -41,3 +41,6 @@ details.meth summary{cursor:pointer;font-weight:600}
 footer{max-width:1280px;margin:0 auto;padding:16px;font-size:12px}
 @media(max-width:700px){.grid2{grid-template-columns:1fr}.chart.tall{height:360px}}
 @media print{.top{position:static}nav{display:none}}
+
+.grid-reg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr);gap:14px}@media(max-width:900px){.grid-reg{grid-template-columns:1fr}}
+.kpi .sub a{color:var(--acc)}
