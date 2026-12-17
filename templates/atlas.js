@@ -121,6 +121,8 @@ function postNote(r) { return 'на ' + fmtDate(DP[R.p[r]]) + ' (после ко
 // последняя строка со значением после конца P, но не позже даты среза выпуска; только если она новее любой строки до P
 function postRow(ind, g, d, P) {
   const a = series.get(ind.idx + '|' + g + '|' + d); if (!a || !CUTOFF) return null;
+  // только для периода выпуска и позже: прошлым периодам значения «из будущего» не подставляются (решение интегратора)
+  if (pEnd(P) < pEnd(META.default_period)) return null;
   const end = pEnd(P);
   for (let j = a.length - 1; j >= 0; j--) {
     if (R.v[a[j]] == null) continue;
