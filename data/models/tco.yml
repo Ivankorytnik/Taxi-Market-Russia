@@ -1,0 +1,119 @@
+# Параметры модели TCO (задача 3b, CONTRACTS.md §13.2). Методика — methodology/tco.md.
+# Правило: у каждого значения source_id из реестра (sources/registry/*.csv) либо пометка «допущение аналитика».
+# Нет источника — нет значения: статус missing, расчёт для модели/позиции даёт строку «нет данных:».
+version: 1
+as_of: "2026-12-17"
+period: "2026-12-17"
+geo: RU
+
+models:                            # топ-10 моделей (research/tasks/2e.md; критерий — methodology/economics.md)
+  - {model_id: lada.granta,      powertrain: ice}
+  - {model_id: lada.vesta,       powertrain: ice}
+  - {model_id: lada.largus,      powertrain: ice}
+  - {model_id: lada.aura,        powertrain: ice}
+  - {model_id: hyundai.solaris,  powertrain: ice}
+  - {model_id: haval.jolion,     powertrain: ice}
+  - {model_id: belgee.x50,       powertrain: ice}
+  - {model_id: chery.arrizo-8,   powertrain: ice}
+  - {model_id: tenet.t7,         powertrain: ice}     # vehicles.csv: unknown; бензин 1.6 по tco.favorit-tenet-t7-prices
+  - {model_id: evolute.i-pro,    powertrain: bev}
+
+positions:
+  fleet_leasing:                   # таксопарк, автомобиль в лизинге
+    name_ru: "Таксопарк в лизинге"
+    items: [fuel_or_energy, depreciation, leasing_interest, insurance, maintenance, tires]
+    required: [car_price, residual_pct, mileage_km_yr, term_years, consumption, energy_price,
+               leasing_rate_pct, advance_pct, osago_rub_yr, kasko_rub_yr, maintenance_rub_km, tires_rub_km]
+  selfemployed:                    # самозанятый на своей машине (НПД)
+    name_ru: "Самозанятый водитель"
+    items: [fuel_or_energy, depreciation, insurance, maintenance, tires]
+    required: [car_price, residual_pct, mileage_km_yr, term_years, consumption, energy_price,
+               osago_rub_yr, maintenance_rub_km, tires_rub_km]
+
+# Налоги и комиссии не входят в TCO автомобиля (см. методику, «Определение»); они нужны для eco.driver_income.
+position_tax_commission:
+  npd_rate_individuals_pct: {value: 4, source_id: [tco.consultant-npd-422], unit: "%", note: "доходы от физлиц, 422-ФЗ ст. 10 п. 2"}
+  npd_rate_legal_pct:       {value: 6, source_id: [tco.consultant-npd-422], unit: "%", note: "доходы от юрлиц и ИП"}
+  aggregator_commission_pct: {min: 22, max: 25, source_id: [tco.finuslugi-taxi-income-2026-04-10], unit: "%", note: "Яндекс Про, Москва, 2026-04; плюс парк 3–5 %"}
+  park_commission_pct:       {min: 3,  max: 5,  source_id: [tco.finuslugi-taxi-income-2026-04-10], unit: "%"}
+  rent_rub_day:              {min: 1500, max: 3500, source_id: [tco.tj-avto-v-taxi-2024-11-26, tco.finuslugi-taxi-income-2026-04-10], unit: "руб./сутки", note: "T-J 2024: 1500–2500 «эконом»; Финуслуги 2026: «до ~3500»; в TCO не входит"}
+
+assumptions:
+  # --- входы, найденные в источниках ---------------------------------------------------------------
+  - id: mileage_km_yr
+    name_ru: "Годовой пробег такси"
+    unit: "км/год"
+    value: 70000        # середина диапазона источника
+    min: 60000
+    max: 80000
+    scope: all
+    source_id: [tco.vfokuse-uremont-taxi-maintenance-2026-05-15]
+    note: "Uremont через «Российскую газету», 2026-05-15: 60–80 тыс. км/год; разбивки по позициям нет — одно значение на обе позиции."
+  - id: term_years
+    name_ru: "Срок использования автомобиля в такси"
+    unit: "лет"
+    value: 3
+    min: 3
+    max: 4
+    scope: all
+    source_id: []
+    note: "допущение аналитика: 3–4 года. Верхняя граница не выше макс. срока лизинга 59 мес. (tco.sravni-leasing-taxi-2026-08-26)."
+  - id: advance_pct
+    name_ru: "Аванс по лизингу"
+    unit: "% цены"
+    value: 5
+    min: 5
+    max: 5
+    scope: fleet_leasing
+    source_id: [tco.sravni-leasing-taxi-2026-08-26]
+    note: "Источник: «от 5 %»; берётся минимальный аванс, верхней границы источник не даёт (допущение аналитика: min = max = 5)."
+  - id: fuel_price_rub_l
+    name_ru: "Цена бензина"
+    unit: "руб./л"
+    value: 74.74        # из data/published/indicators.csv: середина АИ-92 и АИ-95 (считается в коде, здесь — справочно)
+    min: 71.62
+    max: 77.86
+    scope: ice
+    source_id: [eco.moscowtimes-rosstat-fuel-2026-12-09]
+    note: "Читается из published (eco.fuel_price, 2026-12-07): min = АИ-92, max = АИ-95, value = середина; марка бензина по моделям не установлена. Значения здесь — справочные, код берёт published."
+  - id: energy_price_rub_kwh
+    name_ru: "Цена электроэнергии для зарядки"
+    unit: "руб./кВт·ч"
+    value: 15.25
+    min: 5.5
+    max: 25
+    scope: bev
+    source_id: [tco.zr-ev-charging-prices-2026-03-20]
+    note: "Дом 5,5–7; публично 15–17, «до 25» (За рулём, 2026-03-20). value — середина диапазона источника. Доля домашней/публичной зарядки у такси не известна."
+  # --- по моделям -----------------------------------------------------------------------------------
+  - id: car_price
+    name_ru: "Цена нового автомобиля"
+    unit: "руб."
+    scope: per_model
+    note: "Для 6 моделей берётся из data/published/indicators.csv (eco.car_price, 2e). Ниже — модели, для которых 2e данных не нашла."
+    per_model:
+      hyundai.solaris: {value: 1514000, min: 1514000, max: 1514000, source_id: [tco.favorit-solaris-prices], note: "Active Plus от; дилерский каталог без даты; один источник"}
+      chery.arrizo-8:  {value: 2810000, min: 2810000, max: 2810000, source_id: [tco.favorit-arrizo-8-prices], note: "Актив от; дилерский каталог без даты; один источник"}
+      tenet.t7:        {value: 2785000, min: 2785000, max: 2785000, source_id: [tco.favorit-tenet-t7-prices], note: "Active от; дилерский каталог без даты; один источник"}
+      # evolute.i-pro: цена не найдена (tco.favorit-evolute-i-pro — цены нет)
+  - id: osago_rub_yr
+    name_ru: "ОСАГО для такси, годовая премия"
+    unit: "руб./год"
+    scope: per_model
+    note: "Только Москва, водитель 30 лет, стаж 5 лет, КБМ 0,8 (Сравни.ру, 2026-02-14). Для остальных моделей и регионов — нет данных; диапазон базового тарифа 1267–18119 руб. (tco.sravni-osago-base-rates) без КТ/КБМ/КМ не даёт премии и в расчёт не берётся."
+    per_model:
+      lada.granta:    {value: 6829, min: 6829, max: 6829, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "Москва"}
+      hyundai.solaris: {value: 9435, min: 9435, max: 9435, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "Москва"}
+  # --- входы без источника: расчёт невозможен ------------------------------------------------------
+  - {id: residual_pct, name_ru: "Остаточная стоимость к концу срока", unit: "% цены нового", scope: per_model, status: missing,
+     note: "не найдена: вторичные котировки бывших такси и ликвидность по срокам 3–4 года не прочитаны (zr.ru/auto.ru — только заголовки поиска)."}
+  - {id: consumption, name_ru: "Расход топлива (л/100 км) или энергии (кВт·ч/100 км)", unit: "л/100 км | кВт·ч/100 км", scope: per_model, status: missing,
+     note: "не найден по моделям. T-J (2024) даёт 5–6 л/100 км только для «эконом» без привязки к моделям; zr.ru даёт кВт·ч/100 км для Tesla/Zeekr — не такси-модели."}
+  - {id: leasing_rate_pct, name_ru: "Ставка (удорожание) лизинга", unit: "% годовых", scope: fleet_leasing, status: missing,
+     note: "не найдена: РЭА (2026-12-08) даёт ключевую ставку 14 %, Сравни.ру ставку не указывает."}
+  - {id: kasko_rub_yr, name_ru: "КАСКО для такси", unit: "руб./год", scope: per_model, status: missing,
+     note: "в рублях не найдено; Финансы Mail.ru: в 2–3 раза дороже личного — без базы для умножения."}
+  - {id: maintenance_rub_km, name_ru: "ТО и ремонт на 1 км", unit: "руб./км", scope: per_model, status: missing,
+     note: "не найдено: T-J (2024) 5000–10000 руб. за ТО без интервала пробега; Uremont — 15,6 тыс. руб. «масло и фильтры» без периода и интервала пробега; прейскурант АвтоВАЗ не прочитан."}
+  - {id: tires_rub_km, name_ru: "Шины на 1 км", unit: "руб./км", scope: per_model, status: missing,
+     note: "не найдено: цены комплектов шин и ресурс не прочитаны."}
