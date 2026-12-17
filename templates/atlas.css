@@ -30,6 +30,8 @@ table.t th{background:#f2f2ee;font-weight:600}
 .v{cursor:pointer}.v:hover{text-decoration:underline dotted}
 .up{color:#2e7d32}.down{color:#b3261e}
 .last{color:#9a9aa0;font-size:11px}
+.last.post{color:#7a5200}
+sup.postmark{color:#7a5200;cursor:help}
 .legend-nodata{font-size:12px;margin:4px 0}.swatch-hatch{display:inline-block;width:16px;height:12px;vertical-align:middle;background:repeating-linear-gradient(45deg,#bbb 0 2px,#eee 2px 5px);border:1px solid #bbb}
 .matrix td.c{text-align:center;width:70px}.matrix .y{background:#cfe8cf}.matrix .n{background:#f1f1f1;color:#aaa}
 .norm{border-left:3px solid var(--acc);padding:4px 10px;margin:6px 0;background:#fff}

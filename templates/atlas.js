@@ -108,7 +108,29 @@ function onlyDimsHTML(ind) {
   return 'есть только в разрезах (см. раздел <a href="#" class="seclink" data-sec="' + esc(ind.section) + '">«' + esc(secName(ind)) + '»</a>)';
 }
 function bucketMatch(b, P) { return b != null && (P.length === 4 ? b.slice(0, 4) === P : b === P); }
-function rowFor(ind, g, d, P) {
+// дата среза выпуска: «последнее известное» точечных показателей ищется до неё (CONTRACTS §3)
+const CUTOFF = META.cutoff || META.data_as_of || '';
+function fmtDate(p) {
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p || '');
+  if (m) return m[3] + '.' + m[2] + '.' + m[1];
+  m = /^(\d{4})-(\d{2})$/.exec(p || '');
+  return m ? m[2] + '.' + m[1] : (p || '');
+}
+function isPost(ind, r, P) { return r != null && ind.period_type === 'point' && PEND[R.p[r]] > pEnd(P); }
+function postNote(r) { return 'на ' + fmtDate(DP[R.p[r]]) + ' (после конца периода)'; }
+// последняя строка со значением после конца P, но не позже даты среза выпуска; только если она новее любой строки до P
+function postRow(ind, g, d, P) {
+  const a = series.get(ind.idx + '|' + g + '|' + d); if (!a || !CUTOFF) return null;
+  const end = pEnd(P);
+  for (let j = a.length - 1; j >= 0; j--) {
+    if (R.v[a[j]] == null) continue;
+    const e = PEND[R.p[a[j]]];
+    if (e <= end) return null;
+    if (e <= CUTOFF) return a[j];
+  }
+  return null;
+}
+function rowFor(ind, g, d, P, noPost) {
   if (g == null || d == null) return null;
   const a = series.get(ind.idx + '|' + g + '|' + d); if (!a) return null;
   if (ind.period_type === 'interval') {
@@ -117,6 +139,7 @@ function rowFor(ind, g, d, P) {
   }
   let best = null;
   for (let j = 0; j < a.length; j++) if (bucketMatch(R.b[a[j]], P)) { if (R.v[a[j]] != null || best == null) best = a[j]; }
+  if (!noPost && (best == null || R.v[best] == null)) { const pr = postRow(ind, g, d, P); if (pr != null) return pr; }
   return best;
 }
 function lastKnown(ind, g, d, P) {
@@ -125,9 +148,9 @@ function lastKnown(ind, g, d, P) {
   for (let j = a.length - 1; j >= 0; j--) if (R.v[a[j]] != null && PEND[R.p[a[j]]] <= end) return a[j];
   return null;
 }
-function getRow(ind, code, d, P) {
+function getRow(ind, code, d, P, noPost) {
   const eP = effP(ind, P);
-  return rowFor(ind, gIndex[code], d == null ? defDims(ind) : d, eP);
+  return rowFor(ind, gIndex[code], d == null ? defDims(ind) : d, eP, noPost);
 }
 function hasAny(ind, code, P) {
   const m = dimsOfIG.get(ind.idx + '|' + gIndex[code]); if (!m) return false;
@@ -144,7 +167,7 @@ function geoFor(ind, g) {
   return g;
 }
 function yoyPct(ind, code, d, P) {
-  const r = getRow(ind, code, d, P), rp = getRow(ind, code, d, prevYear(effP(ind, P)));
+  const r = getRow(ind, code, d, P, true), rp = getRow(ind, code, d, prevYear(effP(ind, P)), true);
   if (r == null || rp == null || R.v[r] == null || R.v[rp] == null || R.v[rp] === 0) return null;
   return (R.v[r] / R.v[rp] - 1) * 100;
 }
@@ -170,18 +193,19 @@ function numHTML(r, opts) {
     body = '≈ ' + txt + (lo != null && hi != null ? '<span class="rng">(' + fmt(lo) + '–' + fmt(hi) + ')</span>' : '');
   } else if (k === 3) body = '<i class="hyp">' + txt + '</i> <span class="rng">не подтверждено</span>';
   else body = txt;
-  return '<span class="v' + low + '" data-r="' + r + '">' + body + '</span>' + badge;
+  const post = opts.P && isPost(IND[R.i[r]], r, opts.P) ? ' <span class="last post" title="' + esc(postNote(r)) + '">' + esc(postNote(r)) + '</span>' : '';
+  return '<span class="v' + low + '" data-r="' + r + '">' + body + '</span>' + badge + post;
 }
 function noDataWithLast(ind, code, d, P) {
   const lr = lastKnown(ind, gIndex[code], d == null ? defDims(ind) : d, effP(ind, P));
   if (lr == null) return '';
-  return ' <span class="last">последнее: ' + esc(DP[R.p[lr]]) + ' — ' + fmt(R.v[lr]) + '</span>';
+  return ' <span class="last">последнее известное: ' + esc(fmtDate(DP[R.p[lr]])) + ' — ' + fmt(R.v[lr]) + '</span>';
 }
 function cellFor(ind, code, d, P) {
   const r = getRow(ind, code, d, P);
   const dd = d == null ? defDims(ind) : d;
   if (r == null || R.v[r] == null) return numHTML(r, { last: ind.period_type === 'point' ? noDataWithLast(ind, code, dd, P) : '' });
-  return numHTML(r);
+  return numHTML(r, { P: effP(ind, P) });
 }
 function yoyHTML(p) {
   if (p == null) return '<span class="nd">г/г: нет данных</span>';
@@ -219,6 +243,7 @@ function rowTip(r) {
   if (R.m[r] != null) t += '\nметод: ' + DM[R.m[r]];
   t += '\nисточник: ' + srcs + (R.pg[r] ? ', ' + R.pg[r] : '');
   if (R.n[r]) t += '\n' + R.n[r];
+  if (ind.period_type === 'point' && PEND[R.p[r]] > pEnd(effP(ind, state.period)) && PEND[R.p[r]] <= CUTOFF) t += '\nзначение ' + postNote(r);
   return t;
 }
 document.addEventListener('mouseover', e => {
@@ -289,7 +314,7 @@ function periodsQ() {   // непрерывный ряд кварталов от
   return out;
 }
 function seriesQ(ind, code, d, qs) {
-  return qs.map(q => { const r = getRow(ind, code, d, q); return r == null || R.v[r] == null ? null : r; });
+  return qs.map(q => { const r = getRow(ind, code, d, q, true); return r == null || R.v[r] == null ? null : r; });
 }
 const PAL = ['#2a6fb0', '#e07b00', '#2e7d32', '#8e24aa', '#c62828', '#00838f', '#6d4c41', '#546e7a'];
 function lineOpt(defs, qs, unit, titleText) {
@@ -444,7 +469,8 @@ function renderMap() {
       if (p.value == null || isNaN(p.value)) return esc(rg.name) + '<br>нет данных';
       const d = data.find(x => x.name === p.name); const r = d && d.r; const k = r == null ? null : R.k[r];
       return esc(rg.name) + '<br>' + fmt(p.value) + ' ' + esc(modeUnit(ind)) + (k == null ? '' : '<br>' + KIND_FULL[k]) +
-        (k === 2 && R.lo[r] != null ? ' (' + fmt(R.lo[r]) + '–' + fmt(R.hi[r]) + ')' : ''); } },
+        (k === 2 && R.lo[r] != null ? ' (' + fmt(R.lo[r]) + '–' + fmt(R.hi[r]) + ')' : '') +
+        (r != null && isPost(ind, r, effP(ind, P)) ? '<br>' + esc(postNote(r)) : ''); } },
     visualMap: { type: 'continuous', min: min, max: max, seriesIndex: 0, calculable: true, orient: 'horizontal', left: 'center', bottom: 6, itemWidth: 14, itemHeight: 220,
       text: [fmt(max, 1), fmt(min, 1)], inRange: { color: diverge ? ['#b3261e', '#f5f5f0', '#2e7d32'] : ['#e8f1fa', '#2a6fb0', '#0b2f55'] }, outOfRange: { color: ['#eee'] } },
     geo: { map: 'RU', roam: false, aspectScale: META.map_stub ? 0.9 : 0.75, itemStyle: { areaColor: hatch(), borderColor: '#777', borderWidth: .5 },
@@ -457,8 +483,10 @@ function renderMap() {
     c.__bound = true;
     c.on('click', p => { if (p.seriesType === 'scatter') setGeo(p.name); else if (p.name && regByCode[p.name]) setGeo(p.name); });
   }
+  const npost = data.filter(x => x.r != null && isPost(ind, x.r, effP(ind, P))).length;
   const mp = $('#map-info'); mp.innerHTML = esc(ind.name_ru + ', ' + pLabel(effP(ind, P)) + ', ' + modeUnit(ind) + '. Регионов с данными: ' + data.length + ' из ' +
     regions.filter(r => r.on_map).length + '. ' + (state.mode === 'per1000' && !ind.additive ? 'Для неаддитивного показателя пересчёт на жителей условен. ' : '')) +
+    (npost ? ' Значения на дату среза, после конца периода: ' + npost + ' (подробности — во всплывающей подсказке).' : '') +
     (onlyInDims(ind) ? ' ' + onlyDimsHTML(ind) + '.' : '');
   const miss = regions.filter(r => !r.on_map).map(r => r.name);
   $('#map-missing').textContent = miss.length ? 'Нет на карте (нет открытых границ), данные — в таблицах: ' + miss.join(', ') + '.' : 'Нет на карте (нет открытых границ): все субъекты с границами.';
@@ -497,7 +525,7 @@ function initRegionsTable() {
     { title: 'Субъект', field: 'name', minWidth: 160, formatter: c => { const d = c.getData(); return esc(d.name) + (d.on_map ? '' : ' <span class="muted">(нет на карте)</span>'); } },
     { title: 'ФО', field: 'fd', width: 120 },
     Object.assign(numCol('Население', 'pop', 0), { width: 95 }),
-    { title: 'Значение', field: 'val', hozAlign: 'right', sorter: 'number', sorterParams: { alignEmptyValues: 'bottom' }, formatter: c => c.getData().vh, width: 150 },
+    { title: 'Значение', field: 'val', hozAlign: 'right', sorter: 'number', sorterParams: { alignEmptyValues: 'bottom' }, formatter: c => c.getData().vh, width: 235 },
     Object.assign(numCol('на 1 000', 'per1000', 2), { width: 100 }),
     Object.assign(numCol('г/г, %', 'yoy', 1), { width: 90 })] });
   w.t.on('rowClick', (e, row) => setGeo(row.getData().code));
@@ -567,7 +595,7 @@ function indTable(sec, filterFn, geoCode) {
     if (ds.length > 1 && ds.every(d => { const r = getRow(ind, code, d, P); return r == null || R.v[r] == null; })) {
       let lk = null; ds.forEach(d => { const r = lastKnown(ind, gIndex[code], d, effP(ind, P)); if (r != null && (lk == null || PEND[R.p[r]] > PEND[R.p[lk]])) lk = r; });
       html += '<tr><td title="' + esc(ind.definition) + '">' + esc(ind.name_ru) + tag + terr + '<div class="muted">разрезов: ' + ds.length + ', во всех нет данных за период</div></td><td class="num"><span class="nd">нет данных</span>' +
-        (lk != null && ind.period_type === 'point' ? ' <span class="last">последнее: ' + esc(DP[R.p[lk]]) + '</span>' : '') + '</td><td>' + esc(ind.unit) + '</td><td></td></tr>';
+        (lk != null && ind.period_type === 'point' ? ' <span class="last">последнее известное: ' + esc(fmtDate(DP[R.p[lk]])) + '</span>' : '') + '</td><td>' + esc(ind.unit) + '</td><td></td></tr>';
       return;
     }
     const shown = ds.slice(0, 12);
@@ -595,7 +623,7 @@ function renderMarket() {
   chart('mkt-turn', lineOpt(lineDefs(['mkt.turnover'], c), qs, 'млрд руб.', 'Объём рынка (собственная оценка), ' + geoName(geoFor(indById['mkt.turnover'] || IND[0], c))));
   // сравнение кварталов 2026 с теми же кварталами 2025 (У3)
   const ind = indById['mkt.trips'], g = geoFor(ind, c);
-  const row = y => [1, 2, 3, 4].map(q => { const r = getRow(ind, g, null, y + 'Q' + q); return r != null && R.v[r] != null ? R.v[r] : null; });
+  const row = y => [1, 2, 3, 4].map(q => { const r = getRow(ind, g, null, y + 'Q' + q, true); return r != null && R.v[r] != null ? R.v[r] : null; });
   const ys = Array.from(new Set(META.periods.filter(p => /Q/.test(p)).map(p => p.slice(0, 4))));
   chart('mkt-yoy', { title: { text: 'Поездки по кварталам: год к году (' + geoName(g) + ')', textStyle: { fontSize: 13 } }, tooltip: { trigger: 'axis' }, legend: { bottom: 0 },
     grid: { left: 60, right: 20, top: 56, bottom: 50 }, xAxis: { type: 'category', data: ['I кв.', 'II кв.', 'III кв.', 'IV кв.'] }, yAxis: { type: 'value', name: 'млн поездок' },
@@ -619,15 +647,16 @@ function renderAggregators() {
     cs.forEach(c => { h += '<tr><td>' + esc(c.name) + '</td>' + aggs.map(a => {
       const r = getRow(ind, c.code, dIndex['aggregator=' + a.id], P);
       if (r == null || R.v[r] == null) return '<td class="c n" title="нет данных">нет данных</td>';
-      return '<td class="c ' + (R.v[r] ? 'y' : 'n') + '"><span class="v" data-r="' + r + '">' + (R.v[r] ? '✓' : '—') + '</span></td>'; }).join('') + '</tr>'; });
-    h += '</tbody></table></div>' + (cs.length ? '' : '<p class="nd">В выбранной территории нет городов 300k+.</p>');
+      const po = isPost(ind, r, effP(ind, P));
+      return '<td class="c ' + (R.v[r] ? 'y' : 'n') + '"><span class="v" data-r="' + r + '">' + (R.v[r] ? '✓' : '—') + '</span>' + (po ? '<sup class="postmark" title="' + esc(postNote(r)) + '">*</sup>' : '') + '</td>'; }).join('') + '</tr>'; });
+    h += '</tbody></table></div>' + (cs.some(c => aggs.some(a => { const r = getRow(ind, c.code, dIndex['aggregator=' + a.id], P); return r != null && isPost(ind, r, effP(ind, P)); })) ? '<p class="muted">* значение на дату среза выпуска, после конца периода (подробности — во всплывающей подсказке)</p>' : '') + (cs.length ? '' : '<p class="nd">В выбранной территории нет городов 300k+.</p>');
   }
   const com = indById['prt.aggregator_commission'];
   let t = '';
   if (com) {
     const rows = dimRows(com, state.geo, 'aggregator', P, o => !o.stat || o.stat === 'avg');
     t += '<h3>Комиссии агрегаторов (' + esc(geoName(geoFor(com, state.geo))) + ')</h3><table class="t"><thead><tr><th>Агрегатор</th><th class="num">Комиссия, %</th></tr></thead><tbody>' +
-      (rows.length ? rows.map(x => '<tr><td>' + esc(x.label) + '</td><td class="num">' + numHTML(x.r) + '</td></tr>').join('') : '<tr><td colspan="2" class="nd">нет данных</td></tr>') + '</tbody></table>';
+      (rows.length ? rows.map(x => '<tr><td>' + esc(x.label) + '</td><td class="num">' + numHTML(x.r, { P: effP(com, P) }) + '</td></tr>').join('') : '<tr><td colspan="2" class="nd">нет данных</td></tr>') + '</tbody></table>';
   }
   $('#aggregators-table').innerHTML = h + t + '<h3>Остальные показатели раздела</h3>' + indTable('aggregators', i => ['prt.aggregator_presence', 'prt.aggregator_commission'].indexOf(i.id) < 0);
   const sh = indById['prt.aggregator_share'];
@@ -674,7 +703,7 @@ function renderEconomics() {
   if (!models.length) h += '<p class="nd">нет данных</p>';
   else {
     h += '<table class="t"><thead><tr><th>Модель</th><th class="num">Таксопарк в лизинге</th><th class="num">Самозанятый на своей машине</th></tr></thead><tbody>' +
-      models.map(mo => '<tr><td>' + esc(dimLabel('model=' + mo)) + '</td><td class="num">' + numHTML(rows[mo].fleet_leasing) + '</td><td class="num">' + numHTML(rows[mo].selfemployed) + '</td></tr>').join('') + '</tbody></table>';
+      models.map(mo => '<tr><td>' + esc(dimLabel('model=' + mo)) + '</td><td class="num">' + numHTML(rows[mo].fleet_leasing, { P: effP(ind, P) }) + '</td><td class="num">' + numHTML(rows[mo].selfemployed, { P: effP(ind, P) }) + '</td></tr>').join('') + '</tbody></table>';
   }
   h += '<div class="controls" style="margin-top:10px"><label>Структура затрат, модель <select id="tco-model">' + models.map(mo => '<option value="' + esc(mo) + '"' + (mo === tcoModel ? ' selected' : '') + '>' + esc(dimLabel('model=' + mo)) + '</option>').join('') + '</select></label></div>' + chartBox('eco-items', 340);
   h += '<h3>Остальные показатели</h3>' + indTable('economics', i => ['eco.tco_per_km', 'eco.tco_by_item'].indexOf(i.id) < 0);

@@ -229,3 +229,32 @@ def test_real_kpi_and_map_default(real_preview):
         page.wait_for_timeout(300)
         assert "period=2025Q3" in page.evaluate("location.hash") and errors == []
         browser.close()
+
+
+def test_real_post_period_point_value_visible(real_preview):
+    """Точечное значение, проверенное после конца P (<= дата среза), видно на 2026Q3 с пометкой «после конца периода» (CONTRACTS §3)."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    exe = _chromium()
+    with sync_api.sync_playwright() as pw:
+        try:
+            browser = pw.chromium.launch(executable_path=exe, args=["--no-sandbox"]) if exe else pw.chromium.launch(args=["--no-sandbox"])
+        except Exception as e:  # noqa: BLE001
+            pytest.skip(f"нет Chromium: {e}")
+        errors: list[str] = []
+        page = browser.new_page(viewport={"width": 1400, "height": 900})
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(real_preview.as_uri() + "#period=2026Q3&ind=reg.localization_deadline_year")
+        page.wait_for_function("window.__atlas && window.__atlas.tables.cities && window.__atlas.tables.cities.built")
+        page.wait_for_timeout(300)
+        assert page.evaluate("window.__atlas.state.ind") == "reg.localization_deadline_year"
+        info = page.locator("#map-info").inner_text()
+        n_map = len(page.evaluate("window.__atlas.charts['map-chart'].getOption().series[0].data"))
+        assert n_map > 0 and f"Регионов с данными: {n_map} " in info
+        page.wait_for_function("window.__atlas.tables.regions && window.__atlas.tables.regions.built")
+        page.wait_for_timeout(300)
+        rows = page.locator("#regions-table .tabulator-row")
+        assert rows.count() > 0
+        assert page.locator("#regions-table .last.post").count() > 0
+        assert "на 17.12.2026 (после конца периода)" in page.locator("#regions-table .last.post").first.inner_text()
+        assert errors == []
+        browser.close()
