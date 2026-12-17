@@ -1,0 +1,54 @@
+name: release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Тег выпуска, например v2026Q3"
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Проверка формата тега и период
+        id: tag
+        run: |
+          if ! [[ "$TAG" =~ ^v([0-9]{4}Q[1-4])$ ]]; then
+            echo "Тег '$TAG' не вида vГГГГQn" >&2
+            exit 1
+          fi
+          echo "period=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: python3 tests/check_repo.py
+      - run: uv run python -m pipeline validate
+      # Тесты без Playwright: проверка A3 (headless) в выпуске не запускается.
+      - run: uv run pytest -q
+      - name: Закоммиченный атлас есть и проходит A1/A2
+        env:
+          PERIOD: ${{ steps.tag.outputs.period }}
+        run: |
+          test -f "atlas/atlas-$PERIOD.html"
+          test "$(stat -c %s "atlas/atlas-$PERIOD.html")" -le 8388608
+      - name: Пересборка и сравнение с закоммиченным атласом
+        env:
+          PERIOD: ${{ steps.tag.outputs.period }}
+        run: |
+          uv run python -m pipeline build --period "$PERIOD" --out "$RUNNER_TEMP/rebuilt.html"
+          # Сборка детерминирована, кроме меток built_at и git_commit в #atlas-data.
+          norm() { sed -E 's/"built_at":"[^"]*"/"built_at":""/; s/"git_commit":"[^"]*"/"git_commit":""/' "$1"; }
+          diff <(norm "$RUNNER_TEMP/rebuilt.html") <(norm "atlas/atlas-$PERIOD.html")
+      - name: Загрузка атласа в выпуск
+        env:
+          PERIOD: ${{ steps.tag.outputs.period }}
+        run: gh release upload "$TAG" "atlas/atlas-$PERIOD.html" --clobber

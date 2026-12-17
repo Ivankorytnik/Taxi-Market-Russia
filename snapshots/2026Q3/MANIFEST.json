@@ -1,0 +1,111 @@
+{
+ "snapshot": "2026Q3",
+ "created": "2026-12-17",
+ "files": [
+  {
+   "path": "data/indicators.yml",
+   "sha256": "9483d01d1cf96d78c62d570336ae512b8f6aa9ce677d6cd45e43044496045fad",
+   "bytes": 63340
+  },
+  {
+   "path": "data/published/catalog.json",
+   "sha256": "dde01499bc69509d373699823f896545ff2ef9c2d5d0c9864f9be3d32be71992",
+   "bytes": 75213
+  },
+  {
+   "path": "data/published/indicators.csv",
+   "sha256": "6f23010aa74cf954c623edbc5c06f983a65d9bcc96fb7717b92f4237634765f3",
+   "bytes": 333162
+  },
+  {
+   "path": "data/published/regulations.csv",
+   "sha256": "f1864fa5b4041b00e164dad88c4d1aa044f7a821d0dc663a2e5b852c141c05bf",
+   "bytes": 39503
+  },
+  {
+   "path": "data/published/sources.csv",
+   "sha256": "ebf8efa66ad776584b3a0240d1ea291ddc8462bf9ca37b8bf01dcbdc42ce71f9",
+   "bytes": 54868
+  },
+  {
+   "path": "data/reference/aggregators.csv",
+   "sha256": "d6d4bfc7072e81df2b31709d47894927b45d03968100ff86daf96c635ed312d6",
+   "bytes": 2306
+  },
+  {
+   "path": "data/reference/cities.csv",
+   "sha256": "bf391a0c70cdd07cb14a8c69841d2391519a41df68fffeb6308be10b00301194",
+   "bytes": 18023
+  },
+  {
+   "path": "data/reference/cities_300k_R0.csv",
+   "sha256": "96ad4dce028481bfa73455aa6c7473c3076c5fe1594e6ce64acbb17303754fa2",
+   "bytes": 5346
+  },
+  {
+   "path": "data/reference/federal_districts.csv",
+   "sha256": "c623f401884d0b6d01ad6b10fa816abf881854303bc089e07c6822732328c1df",
+   "bytes": 2400
+  },
+  {
+   "path": "data/reference/regions.csv",
+   "sha256": "f1ee6f0133f6abcd5b7f8f2774e77212a88369a229e0afab4811b21476d10e73",
+   "bytes": 17333
+  },
+  {
+   "path": "data/reference/vehicles.csv",
+   "sha256": "18e4fa099093f074f303e41c268b6320b588725b4f6d8cf0c8346a9ee9ee64b4",
+   "bytes": 31150
+  },
+  {
+   "path": "methodology/calc.md",
+   "sha256": "d80faf39f58e44f2a76601ef30c40b1a5025e3c799c28aaf3a84d0540d094083",
+   "bytes": 8255
+  },
+  {
+   "path": "methodology/economics.md",
+   "sha256": "75b3f95dffd0c1631f5bac87465143890258fbfc608676662447f1b73c186ac4",
+   "bytes": 3806
+  },
+  {
+   "path": "methodology/fleet.md",
+   "sha256": "602a93cd8b1651ae431cb46630a1fe26fec17814099139fc46122d4fb8621224",
+   "bytes": 6629
+  },
+  {
+   "path": "methodology/forecast.md",
+   "sha256": "862f9f01e155de8999d8ecfcf0341a1452de9302c20ced280cc2defa06493b93",
+   "bytes": 11218
+  },
+  {
+   "path": "methodology/market.md",
+   "sha256": "69f68323e7c43a725873c58a985c09458c9351b4f3e4b58bec078b048e87d930",
+   "bytes": 2460
+  },
+  {
+   "path": "methodology/market_size.md",
+   "sha256": "3176cb1f533c5cc56f642b6ca569ef49c28bd277abd3e01cc8671e2ae0fae25b",
+   "bytes": 10094
+  },
+  {
+   "path": "methodology/participants.md",
+   "sha256": "d7f46c2a5a560fefc0252dccf36f81552730c309a78952be6289ce017be26165",
+   "bytes": 2288
+  },
+  {
+   "path": "methodology/regulation.md",
+   "sha256": "1e869b755a15ca489260fb4ff343baec79a14ade542e88c7ab4918e15739bc49",
+   "bytes": 3823
+  },
+  {
+   "path": "methodology/renewal.md",
+   "sha256": "5c202d0e4921fc1096af855a4017ed816fd3e79b2425cf6a695547a71749ec04",
+   "bytes": 5371
+  },
+  {
+   "path": "methodology/tco.md",
+   "sha256": "7c72f846bbeb9cb58df692adc8b73807a54ea9c6c4642d1302570973deef05d3",
+   "bytes": 9076
+  }
+ ]
+}

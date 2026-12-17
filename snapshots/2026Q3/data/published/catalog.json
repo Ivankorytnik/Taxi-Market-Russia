@@ -1,0 +1,3243 @@
+{
+ "version": 1,
+ "blocks": {
+  "mkt": {
+   "name_ru": "Рынок",
+   "section": "market"
+  },
+  "prt": {
+   "name_ru": "Участники и агрегаторы",
+   "section": "aggregators"
+  },
+  "flt": {
+   "name_ru": "Автопарк",
+   "section": "fleet"
+  },
+  "ren": {
+   "name_ru": "Обновление парка",
+   "section": "renewal"
+  },
+  "eco": {
+   "name_ru": "Экономика и TCO",
+   "section": "economics"
+  },
+  "ele": {
+   "name_ru": "Электрификация",
+   "section": "electrification"
+  },
+  "reg": {
+   "name_ru": "Регулирование",
+   "section": "regulation"
+  },
+  "fct": {
+   "name_ru": "Прогнозы до 2030",
+   "section": "forecast"
+  }
+ },
+ "indicators": [
+  {
+   "id": "mkt.turnover",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Объём рынка такси (собственная оценка)",
+   "definition": "Сумма, уплаченная пассажирами за поездки на легковом такси в РФ за период, включая НДС и комиссии агрегаторов. Собственная оценка проекта (methodology/market_size.md). Не равна GTV агрегатора и не равна выручке перевозчиков.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "mkt.turnover_external",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Оборот рынка такси по внешним оценкам",
+   "definition": "Оценки оборота/выручки рынка такси, опубликованные сторонними организациями; методики различаются и могут быть не раскрыты. Разрез org — автор оценки. Значения разных org не сравнивать как ряд.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "mkt.trips",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Поездки на такси",
+   "definition": "Число выполненных поездок легкового такси за период (по данным регулятора, агрегатора или расчёт). Не путать с пассажирами.",
+   "unit": "млн поездок",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "mkt.trips_per_workday",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Поездки в типичный рабочий день",
+   "definition": "Поездки на такси в типичный рабочий день, как публикует региональный орган. Не среднесуточное значение.",
+   "unit": "поездок/сутки",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.trips_per_day_avg",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Поездки в среднем за сутки",
+   "definition": "Среднесуточное число поездок за период (поездки за период / число дней). Пересчёт из недельных или квартальных данных — kind=расчёт.",
+   "unit": "поездок/сутки",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.passengers_per_day",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Пассажиры такси в сутки",
+   "definition": "Число перевезённых пассажиров в сутки по данным регионального органа. Пассажиры ≠ поездки.",
+   "unit": "пассажиров/сутки",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.trips_per_1000",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Поездки на 1 000 жителей",
+   "definition": "mkt.trips / население на начало года × 1000 (население — из data/reference).",
+   "unit": "поездок на 1000 жителей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.avg_check",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Средний чек поездки",
+   "definition": "Средняя стоимость одной поездки для пассажира. Разрез basis обязателен: bank_cards — средняя сумма операции по картам одного банка (смещённая выборка); official — данные регионального органа; calc — расчёт оборот/поездки.",
+   "unit": "руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "basis"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "mkt.taxi_cpi",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Индекс цен на услуги такси",
+   "definition": "Индекс потребительских цен Росстата на услуги легкового такси, % к соответствующему периоду предыдущего года.",
+   "unit": "% г/г",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.card_spending",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Расходы на такси по банковским данным",
+   "definition": "Расходы клиентов банка(ов) на такси по картам за период; выборка банка, не весь рынок. Разрез org — банк/индекс.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.seasonality_index",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Индекс сезонности",
+   "definition": "Отношение показателя квартала (поездки, а при их отсутствии GTV) к среднему квартальному значению года, ×100. Разрез basis — на чём рассчитан (trips | gtv).",
+   "unit": "индекс, среднее за год = 100",
+   "period_type": "interval",
+   "periodicity": [
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "world",
+    "country",
+    "region"
+   ],
+   "dims": [
+    "basis"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "mkt.cost_structure",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Структура затрат отрасли",
+   "definition": "Совокупные затраты отрасли такси по статьям (разрез cost_item) за год по внешней оценке. Статьи могут пересекаться — не суммировать без проверки (Д8).",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "cost_item",
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "mkt.employment",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Занятые в отрасли такси",
+   "definition": "Число людей, занятых в отрасли такси (водители, диспетчеры, механики и др.), по внешней оценке; не равно числу водителей на линии.",
+   "unit": "тыс. чел.",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.idle_fleet_share",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Доля простаивающего парка",
+   "definition": "Доля автомобилей с разрешением, простаивающих из-за нехватки водителей, по внешней оценке.",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "mkt.yandex_ridetech_gtv",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "GTV Райдтеха Яндекса",
+   "definition": "Gross transaction value сегмента «Райдтех» МКПАО «Яндекс» с НДС: такси, каршеринг, самокаты, экспериментальные сервисы, все страны. НЕ оборот рынка такси РФ (Д7). geo_code = WORLD.",
+   "unit": "млрд руб. с НДС",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "world"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "mkt.yandex_ridetech_revenue",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Выручка Райдтеха Яндекса",
+   "definition": "Выручка сегмента «Райдтех» МКПАО «Яндекс» по отчётности, все страны.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "world"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.yandex_ridetech_ebitda",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Скорр. EBITDA Райдтеха Яндекса",
+   "definition": "Скорректированная EBITDA сегмента «Райдтех» по отчётности МКПАО «Яндекс», все страны.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "world"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": null,
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "mkt.yandex_trips_outside_home_share",
+   "block": "mkt",
+   "section": "market",
+   "name_ru": "Доля поездок Яндекс Такси вне домашнего рынка",
+   "definition": "Доля поездок Такси за пределами «домашнего рынка» по определению отчётности Яндекса (определение уточнить по PDF; в notes — цитата определения).",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "world"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "prt.carriers_records",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Записи о перевозчиках в реестрах",
+   "definition": "Число записей о перевозчиках легковым такси в региональных реестрах (ФГИС «Такси»). Записи ≠ уникальные перевозчики: один перевозчик может быть в нескольких регионах (Д7).",
+   "unit": "записей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "prt.carriers_by_form",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Перевозчики по организационной форме",
+   "definition": "Число перевозчиков такси по форме (legal_form: selfemployed — плательщики НПД, ie — ИП, legal — юрлица). Сумма форм ≤ prt.carriers_records.",
+   "unit": "перевозчиков",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "legal_form"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "prt.dispatch_services_records",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Записи о службах заказа такси",
+   "definition": "Число записей о службах заказа легкового такси в региональных реестрах (ФГИС «Такси»). Записи ≠ уникальные компании.",
+   "unit": "записей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "prt.drivers_admitted",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Водители, допущенные к работе в такси",
+   "definition": "Водители, прошедшие аттестацию/допуск регионального органа или включённые в реестр водителей. Не равно водителям на линии.",
+   "unit": "водителей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "prt.drivers_active",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Активные водители агрегатора",
+   "definition": "Водители, выполнившие хотя бы одну поездку за период, по данным агрегатора (разрез aggregator). Водители разных агрегаторов пересекаются — не суммировать.",
+   "unit": "водителей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "aggregator"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "prt.aggregator_presence",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Присутствие агрегатора в городе",
+   "definition": "1 — сервис заказа такси агрегатора доступен в городе на дату (по публичной странице сервиса); 0 — только с пометкой «ноль подтверждён» (Д5).",
+   "unit": "да/нет (1/0)",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "region",
+    "city"
+   ],
+   "dims": [
+    "aggregator"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    1
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "prt.aggregator_commission",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Комиссия агрегатора",
+   "definition": "Комиссия агрегатора с водителя/перевозчика, % стоимости поездки. Разрез stat: avg — средняя по заявлению компании, min, max — границы. Слова водителей без подтверждения — kind=гипотеза.",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка",
+    "гипотеза"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "aggregator",
+    "stat"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "prt.aggregator_share",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Доля агрегатора на рынке",
+   "definition": "Доля агрегатора (разрез aggregator) в поездках (basis=trips) или в обороте (basis=turnover) рынка такси территории. Только оценка с диапазоном.",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "aggregator",
+    "basis"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "prt.aggregator_legal_revenue",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Выручка юрлица агрегатора / службы заказа",
+   "definition": "Выручка по бухгалтерской отчётности (ГИР БО ФНС) юрлица из data/reference/aggregators.csv. Включает всю деятельность юрлица, не только такси в РФ.",
+   "unit": "млн руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "aggregator"
+   ],
+   "additive": false,
+   "bounds": null,
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "prt.okved4932_revenue",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Выручка организаций ОКВЭД 49.32",
+   "definition": "Суммарная выручка организаций с основным ОКВЭД 49.32 «Деятельность легкового такси и арендованных легковых автомобилей с водителем» по ГИР БО ФНС. Не включает ИП и самозанятых.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "prt.okved4932_orgs",
+   "block": "prt",
+   "section": "aggregators",
+   "name_ru": "Организации ОКВЭД 49.32 с отчётностью",
+   "definition": "Число организаций с основным ОКВЭД 49.32, сдавших бухгалтерскую отчётность за год (ГИР БО ФНС).",
+   "unit": "организаций",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicle_records",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Записи о ТС такси в реестрах",
+   "definition": "Записи о транспортных средствах такси в региональных реестрах (ФГИС «Такси»), включая исключённые и дубли по регионам. Записи ≠ уникальные автомобили ≠ разрешения ≠ на линии (Д7). Уровень 1 воронки.",
+   "unit": "записей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I1",
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.permits_active",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Действующие разрешения такси",
+   "definition": "Число действующих разрешений (записей с действующим статусом) на дату. Уровень 2 воронки.",
+   "unit": "разрешений",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I1",
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicles_permitted",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Автомобили с действующим разрешением",
+   "definition": "Уникальные автомобили (по VIN/госномеру), имеющие хотя бы одно действующее разрешение на дату. Уровень 3 воронки. Основной показатель «парк такси».",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I1",
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicles_regional_registry",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Автомобили в региональном реестре (по заявлению органа)",
+   "definition": "Число автомобилей «в реестре» по заявлению регионального органа, когда неясно, записи это или действующие разрешения. В notes — дословная формулировка источника. В воронку I1 не входит.",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "flt.vehicles_on_line",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Автомобили на линии",
+   "definition": "Среднее число автомобилей такси, выходящих на линию в сутки, за период. Уровень 4 воронки.",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I1",
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.fleet_external",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Парк такси по внешним оценкам (определение не раскрыто)",
+   "definition": "Число автомобилей такси, опубликованное сторонней организацией без ясного определения (записи или разрешения). Разрез org — автор. Не использовать как уникальные автомобили.",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "flt.vehicles_by_make",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Парк по маркам",
+   "definition": "Автомобили с действующим разрешением по марке (разрез make). База — flt.vehicles_permitted; если база иная, она указывается в разрезе basis (records | permits | vehicles) и в notes.",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "make",
+    "basis"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicles_by_model",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Парк по моделям",
+   "definition": "Автомобили с действующим разрешением по модели (разрезы make, model; model — model_id из vehicles.csv).",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "make",
+    "model",
+    "basis"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicles_by_powertrain",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Парк по типу силовой установки",
+   "definition": "Автомобили с действующим разрешением по типу силовой установки (разрез powertrain). Электромобили такси — powertrain=bev.",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "powertrain"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicles_by_class",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Парк по классам автомобилей",
+   "definition": "Автомобили с действующим разрешением по классу (разрез vehicle_class, по vehicles.csv).",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "vehicle_class"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.vehicles_by_year",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Парк по годам выпуска",
+   "definition": "Автомобили с действующим разрешением по диапазону годов выпуска (разрез year_band, например 2022-2026).",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "year_band"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "flt.age_share",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Доля парка по возрасту",
+   "definition": "Доля автомобилей такси в возрастной группе (разрез age_band) от парка территории.",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "age_band",
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "flt.avg_age",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Средний возраст парка такси",
+   "definition": "Средний возраст автомобилей с действующим разрешением, лет.",
+   "unit": "лет",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    40
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "flt.new_vehicles_make_share",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Доля марок среди новых автомобилей такси",
+   "definition": "Доля марки (разрез make) среди автомобилей такси указанных годов выпуска (разрез year_band), %.",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "make",
+    "year_band"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "flt.localized_share",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Доля парка из перечня локализации",
+   "definition": "Доля автомобилей с действующим разрешением, модель которых входит в перечень Минпромторга (vehicles.csv localization_status=listed).",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "flt.vehicles_per_1000",
+   "block": "flt",
+   "section": "fleet",
+   "name_ru": "Автомобили такси на 1 000 жителей",
+   "definition": "flt.vehicles_permitted / население на начало года × 1000.",
+   "unit": "автомобилей на 1000 жителей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.permits_issued",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Выдано разрешений (новых записей) за период",
+   "definition": "Число новых записей о ТС такси, внесённых в региональные реестры за период.",
+   "unit": "разрешений",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "ren.permits_cancelled",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Исключено записей за период",
+   "definition": "Число записей о ТС такси, исключённых из региональных реестров за период (аннулирование, истечение, по заявлению).",
+   "unit": "разрешений",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "ren.first_permit_new_vehicles",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Новые автомобили, впервые допущенные в такси",
+   "definition": "Автомобили текущего или предыдущего года выпуска, впервые получившие разрешение за период (разрез make — по маркам).",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "make"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "ren.first_permit_avg_age",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Средний возраст автомобиля при первом допуске",
+   "definition": "Средний возраст (лет) автомобилей, впервые получивших разрешение за период.",
+   "unit": "лет",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    40
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "ren.retirement",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Выбытие автомобилей из такси",
+   "definition": "Уникальные автомобили, утратившие действующее разрешение за период и не получившие нового в течение 90 дней.",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2",
+    "K10"
+   ]
+  },
+  {
+   "id": "ren.retirement_rate",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Коэффициент выбытия",
+   "definition": "ren.retirement за год / flt.vehicles_permitted на начало года, %.",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.renewal_rate",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Коэффициент обновления парка",
+   "definition": "ren.first_permit_new_vehicles за год / flt.vehicles_permitted на конец года, %.",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.leasing_new_business",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Новый бизнес лизинга легковых автомобилей",
+   "definition": "Объём нового бизнеса лизинга (стоимость предметов лизинга) по сегменту (разрез segment: passenger_cars — все легковые; taxi — для такси, если раскрыто).",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "segment",
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.leasing_taxi_contracts",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Договоры лизинга автомобилей для такси",
+   "definition": "Число сообщений о договорах лизинга легковых автомобилей с лизингополучателями-перевозчиками такси (Федресурс; метод отбора — methodology/renewal.md).",
+   "unit": "договоров",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "ren.leasing_taxi_vehicles",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Автомобили, переданные в лизинг для такси",
+   "definition": "Число легковых автомобилей, переданных в лизинг для работы в такси за период, по данным лизингодателей или расчёту по Федресурсу.",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.fleet_purchase_plans",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Заявленные планы закупок автомобилей для такси",
+   "definition": "Число автомобилей в публично заявленных планах закупок (агрегаторы, таксопарки, лизингодатели; разрез org). Планы ≠ поставки (Д7).",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "range"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org",
+    "make"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "ren.localization_list_models",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Моделей в перечне локализации",
+   "definition": "Число моделей в перечне Минпромторга (автомобили, допустимые для такси по 116-ФЗ) на дату.",
+   "unit": "моделей",
+   "period_type": "point",
+   "periodicity": [
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.localization_list_makes",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Марок в перечне локализации",
+   "definition": "Число марок в перечне Минпромторга на дату.",
+   "unit": "марок",
+   "period_type": "point",
+   "periodicity": [
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ren.new_car_sales_total",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Продажи новых легковых автомобилей (весь рынок)",
+   "definition": "Продажи/регистрации новых легковых автомобилей в РФ за период — контекст для доли такси.",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "ren.taxi_share_of_new_sales",
+   "block": "ren",
+   "section": "renewal",
+   "name_ru": "Доля такси в продажах новых легковых",
+   "definition": "ren.first_permit_new_vehicles / ren.new_car_sales_total, %.",
+   "unit": "%",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "eco.car_price",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Цена нового автомобиля",
+   "definition": "Рекомендованная розничная цена базовой подходящей для такси комплектации (разрез model) на дату, с НДС.",
+   "unit": "руб.",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "make",
+    "model"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.fuel_price",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Цена моторного топлива",
+   "definition": "Средняя розничная цена топлива (разрез fuel: ai92, ai95, dt, lpg) по Росстату/ЕМИСС, на дату или средняя за период.",
+   "unit": "руб./л",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "fuel"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.npd_rate",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Ставка налога на профессиональный доход (самозанятые)",
+   "definition": "Ставка НПД по 422-ФЗ; разрез payer: individuals (расчёты с физлицами) | legal (с юрлицами и ИП). Вход TCO самозанятого (3b).",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "payer"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.cng_price",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Цена компримированного газа (КПГ)",
+   "definition": "Средняя розничная цена КПГ на АГНКС.",
+   "unit": "руб./м³",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "eco.electricity_price",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Стоимость электроэнергии для зарядки",
+   "definition": "Цена 1 кВт·ч (разрез tariff: home — бытовой тариф, fast_charge — публичная быстрая зарядка).",
+   "unit": "руб./кВт·ч",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "tariff"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.osago_price",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "ОСАГО для такси",
+   "definition": "Типичная годовая премия ОСАГО для легкового автомобиля, используемого в такси.",
+   "unit": "руб./год",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.kasko_price",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "КАСКО для такси",
+   "definition": "Типичная годовая премия КАСКО для автомобиля такси (разрез model или vehicle_class).",
+   "unit": "руб./год",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "model",
+    "vehicle_class"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "eco.maintenance_cost",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "ТО и ремонт",
+   "definition": "Затраты на техобслуживание и ремонт на 1 км пробега (разрез model или powertrain).",
+   "unit": "руб./км",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "model",
+    "powertrain"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "eco.rent_price_daily",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Аренда автомобиля для такси",
+   "definition": "Типичная стоимость аренды автомобиля у таксопарка водителем, руб. в сутки (разрез vehicle_class).",
+   "unit": "руб./сутки",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "vehicle_class"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.leasing_rate",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Ставка лизинга легкового автомобиля",
+   "definition": "Эффективная годовая ставка (удорожание) лизинга легкового автомобиля для юрлица/ИП.",
+   "unit": "% годовых",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.key_rate",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Ключевая ставка Банка России",
+   "definition": "Ключевая ставка Банка России, действующая на дату.",
+   "unit": "% годовых",
+   "period_type": "point",
+   "periodicity": [
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "eco.medical_waybill_cost",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Предрейсовый осмотр и путевой лист",
+   "definition": "Типичная стоимость предрейсового медосмотра, техосмотра и путевого листа за одну смену.",
+   "unit": "руб./смена",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "eco.residual_value",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Остаточная стоимость",
+   "definition": "Цена автомобиля такси на вторичном рынке после использования (разрез age_band), % цены нового (разрез model).",
+   "unit": "% цены нового",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "model",
+    "age_band"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "eco.annual_mileage",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Годовой пробег автомобиля такси",
+   "definition": "Типичный пробег автомобиля такси за год (разрез position).",
+   "unit": "тыс. км/год",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "position"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    300
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "eco.recycling_fee",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Утилизационный сбор",
+   "definition": "Утилизационный сбор для легкового автомобиля (разрез vehicle_class или powertrain) для юрлица, руб., на дату.",
+   "unit": "руб.",
+   "period_type": "point",
+   "periodicity": [
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "powertrain",
+    "vehicle_class"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "eco.driver_income",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Доход водителя такси",
+   "definition": "Доход водителя после комиссий и расходов за месяц при типичной загрузке (разрез position).",
+   "unit": "руб./мес.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "position",
+    "org"
+   ],
+   "additive": false,
+   "bounds": null,
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "eco.tco_per_km",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Совокупная стоимость владения на 1 км",
+   "definition": "TCO по модели methodology/tco.md: все затраты владения и эксплуатации на 1 км пробега за срок использования; разрезы model, position (fleet_leasing — таксопарк в лизинге, selfemployed — самозанятый на своей машине).",
+   "unit": "руб./км",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "model",
+    "position",
+    "powertrain"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": true,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "eco.tco_monthly",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "Совокупная стоимость владения в месяц",
+   "definition": "TCO в месяц при типичном пробеге (eco.annual_mileage); разрезы как у eco.tco_per_km.",
+   "unit": "руб./мес.",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "model",
+    "position",
+    "powertrain"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "eco.tco_by_item",
+   "block": "eco",
+   "section": "economics",
+   "name_ru": "TCO по статьям затрат",
+   "definition": "Составляющие eco.tco_per_km по статьям (разрез cost_item); сумма статей = eco.tco_per_km той же модели и позиции (проверка T1).",
+   "unit": "руб./км",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "model",
+    "position",
+    "powertrain",
+    "cost_item"
+   ],
+   "additive": false,
+   "bounds": null,
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10",
+    "T1"
+   ]
+  },
+  {
+   "id": "ele.ev_share",
+   "block": "ele",
+   "section": "electrification",
+   "name_ru": "Доля электромобилей в парке такси",
+   "definition": "flt.vehicles_by_powertrain[bev] / flt.vehicles_permitted, %.",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "ele.ev_first_permits",
+   "block": "ele",
+   "section": "electrification",
+   "name_ru": "Электромобили, впервые допущенные в такси",
+   "definition": "Электромобили (bev), впервые получившие разрешение такси за период.",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "make"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "ele.charging_points",
+   "block": "ele",
+   "section": "electrification",
+   "name_ru": "Публичные зарядные станции",
+   "definition": "Число публичных зарядных станций для электромобилей на дату (разрез charger_type: ac — медленные, dc — быстрые).",
+   "unit": "станций",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "charger_type"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "ele.ev_sales_total",
+   "block": "ele",
+   "section": "electrification",
+   "name_ru": "Продажи новых электромобилей (весь рынок)",
+   "definition": "Регистрации новых легковых электромобилей в РФ за период — контекст.",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter",
+    "month"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "ele.ev_taxi_targets",
+   "block": "ele",
+   "section": "electrification",
+   "name_ru": "Целевое число электромобилей в такси",
+   "definition": "Публично заявленная цель (регион/агрегатор, разрез org) по числу электромобилей в такси к дате периода.",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year",
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region",
+    "city"
+   ],
+   "dims": [
+    "org"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "reg.subsidy_amount",
+   "block": "reg",
+   "section": "regulation",
+   "name_ru": "Субсидии отрасли такси",
+   "definition": "Объём бюджетных субсидий на такси за год (разрез program: fleet_renewal, ev, leasing, other). Если субсидия общая с каршерингом — notes.",
+   "unit": "млн руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "program"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "reg.social_taxi_contracts_value",
+   "block": "reg",
+   "section": "regulation",
+   "name_ru": "Госконтракты «социальное такси» — сумма",
+   "definition": "Сумма заключённых за период госконтрактов на услуги социального такси (ЕИС Закупки, методика отбора — methodology/regulation.md).",
+   "unit": "млн руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "reg.social_taxi_contracts_count",
+   "block": "reg",
+   "section": "regulation",
+   "name_ru": "Госконтракты «социальное такси» — число",
+   "definition": "Число заключённых за период госконтрактов на услуги социального такси (ЕИС Закупки).",
+   "unit": "контрактов",
+   "period_type": "interval",
+   "periodicity": [
+    "year",
+    "quarter"
+   ],
+   "allowed_kinds": [
+    "факт",
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "extended",
+   "invariants": [
+    "I2"
+   ]
+  },
+  {
+   "id": "reg.regions_with_rule",
+   "block": "reg",
+   "section": "regulation",
+   "name_ru": "Субъекты с действующим требованием",
+   "definition": "Число субъектов, где на дату действует требование (разрез topic из regulations.csv, например color, ev). Расчёт по regulations.csv.",
+   "unit": "субъектов",
+   "period_type": "point",
+   "periodicity": [
+    "date",
+    "year"
+   ],
+   "allowed_kinds": [
+    "расчёт"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "topic"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    89
+   ],
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": []
+  },
+  {
+   "id": "reg.localization_deadline_year",
+   "block": "reg",
+   "section": "regulation",
+   "name_ru": "Год окончания переходного периода по локализации",
+   "definition": "Год, с 1 марта которого в субъекте обязательна локализация автомобилей такси (116-ФЗ: общий срок 2026, Калининград и Сибирь 2028, Дальний Восток 2030).",
+   "unit": "год",
+   "period_type": "point",
+   "periodicity": [
+    "date"
+   ],
+   "allowed_kinds": [
+    "факт"
+   ],
+   "geo_levels": [
+    "region"
+   ],
+   "dims": [],
+   "additive": false,
+   "bounds": [
+    2026,
+    2035
+   ],
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": []
+  },
+  {
+   "id": "fct.fleet",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз парка такси",
+   "definition": "Автомобили с действующим разрешением на конец года по сценарию (база — flt.vehicles_permitted).",
+   "unit": "автомобилей",
+   "period_type": "point",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "scenario_order": "asc",
+   "kpi": false,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "K10",
+    "I4"
+   ]
+  },
+  {
+   "id": "fct.retirement",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз выбытия автомобилей",
+   "definition": "Выбытие автомобилей из такси за год по сценарию (определение — ren.retirement).",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "scenario_order": null,
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "fct.new_vehicle_demand",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Потребность в новых автомобилях для такси",
+   "definition": "Новые автомобили, которые нужно ввести в такси за год для покрытия выбытия и роста парка по сценарию (разрез powertrain — опционально).",
+   "unit": "автомобилей",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "scenario",
+    "powertrain"
+   ],
+   "additive": true,
+   "bounds": [
+    0,
+    null
+   ],
+   "scenario_order": "asc",
+   "kpi": true,
+   "map": true,
+   "priority": "core",
+   "invariants": [
+    "K10",
+    "I4"
+   ]
+  },
+  {
+   "id": "fct.localized_share",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз доли локализованных автомобилей",
+   "definition": "Доля автомобилей из перечня локализации в парке на конец года по сценарию.",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "scenario_order": null,
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10"
+   ]
+  },
+  {
+   "id": "fct.ev_share",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз доли электромобилей в такси",
+   "definition": "Доля bev в парке такси на конец года по сценарию.",
+   "unit": "%",
+   "period_type": "point",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    100
+   ],
+   "scenario_order": "asc",
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10",
+    "I4"
+   ]
+  },
+  {
+   "id": "fct.avg_age",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз среднего возраста парка",
+   "definition": "Средний возраст автомобилей такси на конец года по сценарию.",
+   "unit": "лет",
+   "period_type": "point",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country",
+    "region"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    40
+   ],
+   "scenario_order": "desc",
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10",
+    "I4"
+   ]
+  },
+  {
+   "id": "fct.trips",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз числа поездок",
+   "definition": "Поездки на такси за год по сценарию (база — mkt.trips).",
+   "unit": "млн поездок",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "scenario_order": "asc",
+   "kpi": false,
+   "map": false,
+   "priority": "extended",
+   "invariants": [
+    "K10",
+    "I4"
+   ]
+  },
+  {
+   "id": "fct.market_turnover",
+   "block": "fct",
+   "section": "forecast",
+   "name_ru": "Прогноз объёма рынка такси",
+   "definition": "Объём рынка (определение mkt.turnover) за год по сценарию, в текущих ценах.",
+   "unit": "млрд руб.",
+   "period_type": "interval",
+   "periodicity": [
+    "year"
+   ],
+   "allowed_kinds": [
+    "оценка"
+   ],
+   "geo_levels": [
+    "country"
+   ],
+   "dims": [
+    "scenario"
+   ],
+   "additive": false,
+   "bounds": [
+    0,
+    null
+   ],
+   "scenario_order": "asc",
+   "kpi": false,
+   "map": false,
+   "priority": "core",
+   "invariants": [
+    "K10",
+    "I4"
+   ]
+  }
+ ]
+}
