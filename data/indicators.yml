@@ -461,7 +461,7 @@ indicators:
   period_type: point
   periodicity: [date, year]
   allowed_kinds: [факт]
-  geo_levels: [city]
+  geo_levels: [region, city]
   dims: [aggregator]
   additive: false
   bounds: [0, 1]

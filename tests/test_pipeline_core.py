@@ -185,8 +185,9 @@ def test_period_rules():
     assert S.quarter_bucket("2025") == "2025Q4" and S.quarter_bucket("2026-08") == "2026Q3"
 
 
-def test_cli_missing_module_message(capsys):
+def test_cli_missing_module_message(capsys, monkeypatch):
     from pipeline import cli
+    monkeypatch.setitem(cli.COMMANDS, "build", "pipeline._not_implemented_for_test")
     assert cli.main(["build", "--period", "2026Q3", "--out", "x.html"]) == 2
     assert "ещё не реализован" in capsys.readouterr().err
 

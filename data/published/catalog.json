@@ -795,6 +795,7 @@
     "факт"
    ],
    "geo_levels": [
+    "region",
     "city"
    ],
    "dims": [
