@@ -97,11 +97,11 @@ def test_T1_sum_of_items_equals_total_on_full_inputs():
 
 def test_missing_input_gives_no_data_row():
     cfg = full_cfg()
-    next(a for a in cfg["assumptions"] if a["id"] == "tires_rub_km")["per_model"].pop("lada.granta")
+    next(a for a in cfg["assumptions"] if a["id"] == "maintenance_rub_km")["per_model"].pop("lada.granta")
     pub = {"car_price": {}, "fuel": {"ai92": {"value": 71, "source_id": ["x.a"]}, "ai95": {"value": 78, "source_id": ["x.b"]}}}
     rows = tco.build_rows(cfg, pub)
     bad = [r for r in rows if r["indicator_id"] == "eco.tco_per_km" and "model=lada.granta" in r["dims"]]
-    assert len(bad) == 2 and all(r["value"] == "" and r["notes"].startswith("нет данных:") and "шины" in r["notes"] for r in bad)
+    assert len(bad) == 2 and all(r["value"] == "" and r["notes"].startswith("нет данных:") and "ТО и ремонт" in r["notes"] for r in bad)
 
 
 def test_real_data_covers_all_pairs_and_never_invents():
@@ -126,3 +126,13 @@ def test_deterministic_output():
     cfg = io.read_yaml(ROOT / "data/models/tco.yml")
     pub = tco.published_inputs(ROOT)
     assert tco.build_rows(cfg, pub) == tco.build_rows(cfg, pub)
+
+
+def test_tires_optional_total_without_tires_flagged():
+    cfg = full_cfg()
+    next(a for a in cfg["assumptions"] if a["id"] == "tires_rub_km").update(status="missing")
+    pub = {"car_price": {}, "fuel": {"ai92": {"value": 71, "source_id": ["x.a"]}, "ai95": {"value": 78, "source_id": ["x.b"]}}}
+    rows = tco.build_rows(cfg, pub)
+    tot = [r for r in rows if r["indicator_id"] == "eco.tco_per_km" and r["value"]]
+    assert len(tot) == 20 and all("НЕ включает шины" in r["notes"] for r in tot)
+    assert not any("cost_item=tires" in r["dims"] for r in rows)

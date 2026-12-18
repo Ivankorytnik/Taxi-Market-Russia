@@ -103,6 +103,8 @@ def compute_tco(position_items: list[str], inputs: dict[str, Triple], position: 
     """Возвращает {cost_item: (v, lo, hi)} и итог (v, lo, hi); итог = сумма статей (T1 выполняется по построению)."""
     by_item: dict[str, Triple] = {}
     for item in position_items:
+        if item == "tires" and "tires_rub_km" not in inputs:
+            continue  # необязательная статья без источника: не подставляется, не равна нулю (см. notes строк)
         by_item[cost_item_name(item, powertrain)] = eval_item(item, inputs, position)
     total = tuple(sum(t[i] for t in by_item.values()) for i in range(3))
     return by_item, total
@@ -148,7 +150,8 @@ def triple(d: dict) -> Triple | None:
 def resolve_inputs(cfg: dict, pub: dict, model: dict, position: str) -> tuple[dict[str, Triple], dict[str, list[str]], list[str]]:
     """Входы модели × позиции: значения, источники по входам, список отсутствующих обязательных входов."""
     mid, pt = model["model_id"], model["powertrain"]
-    required = cfg["positions"][position]["required"]
+    required = cfg["positions"][position]["required"] + cfg["positions"][position].get("optional", [])
+    optional = set(cfg["positions"][position].get("optional", []))
     by_id = {a["id"]: a for a in cfg["assumptions"]}
     vals: dict[str, Triple] = {}
     srcs: dict[str, list[str]] = {}
@@ -185,7 +188,7 @@ def resolve_inputs(cfg: dict, pub: dict, model: dict, position: str) -> tuple[di
                     ok = bool(pm) and put(name, triple(pm), pm["source_id"])
                 else:
                     ok = put(name, triple(a), a.get("source_id", []))
-        if not ok:
+        if not ok and name not in optional:
             missing.append(name)
     return vals, srcs, missing
 
@@ -221,27 +224,37 @@ def build_rows(cfg: dict, pub: dict, root: Path | None = None) -> list[dict]:
             items = cfg["positions"][position]["items"]
             by_item, total = compute_tco(items, vals, position, model["powertrain"])
             all_src = ";".join(sorted({s for v in srcs.values() for s in v}))
+            partial = ("; НЕ включает шины: ресурс шин в такси в источниках не найден (нижняя оценка по этой статье)"
+                       if "tires_rub_km" not in vals else "")
             for ci, t in sorted(by_item.items()):
                 r = base("eco.tco_by_item", dict(dims, cost_item=ci), "руб./км")
                 r.update(value=fmt(t[0]), value_min=fmt(t[1]), value_max=fmt(t[2]), kind="оценка", confidence="низкая",
-                         method_id=METHOD_ID, source_id=all_src, notes="оценка по методу tco.per-km; диапазон — перебор min/max входов статьи")
+                         method_id=METHOD_ID, source_id=all_src, notes="оценка по методу tco.per-km; диапазон — перебор min/max входов статьи" + partial)
                 rows.append(r)
             r = base("eco.tco_per_km", dims, "руб./км")
             r.update(value=fmt(total[0]), value_min=fmt(total[1]), value_max=fmt(total[2]), kind="оценка", confidence="низкая",
-                     method_id=METHOD_ID, source_id=all_src, notes="сумма статей eco.tco_by_item; налоги и комиссии агрегатора не входят")
+                     method_id=METHOD_ID, source_id=all_src, notes="сумма статей eco.tco_by_item; налоги и комиссии агрегатора не входят" + partial)
             rows.append(r)
             mil = vals["mileage_km_yr"]
             r = base("eco.tco_monthly", dims, "руб./мес.")
             r.update(value=fmt(total[0] * mil[0] / 12), value_min=fmt(total[1] * mil[1] / 12), value_max=fmt(total[2] * mil[2] / 12),
                      kind="оценка", confidence="низкая", method_id=METHOD_ID, source_id=all_src,
-                     notes="TCO на км × годовой пробег / 12; границы — min×min и max×max")
+                     notes="TCO на км × годовой пробег / 12; границы — min×min и max×max" + partial)
             rows.append(r)
 
-    # eco.residual_value и eco.driver_income: источников нет — явные строки «нет данных»
+    # eco.residual_value: остаточная стоимость такси из tco.yml; без входа — явная строка «нет данных»
+    by_id = {a["id"]: a for a in cfg["assumptions"]}
+    res = by_id.get("residual_pct", {})
     for model in cfg["models"]:
         r = base("eco.residual_value", {"age_band": "3-5", "model": model["model_id"]}, "% цены нового")
-        r["notes"] = ("нет данных: остаточная стоимость автомобилей такси после 3–4 лет (age_band 3-5: от 3 до 5 лет) не найдена в источниках "
-                      "(вторичные котировки бывших такси не прочитаны).")
+        pm = res.get("per_model", {}).get(model["model_id"]) if res.get("status") != "missing" else None
+        tr = triple(pm) if pm else None
+        if tr:
+            r.update(value=fmt(tr[0]), value_min=fmt(tr[1]), value_max=fmt(tr[2]), kind="оценка", confidence="низкая",
+                     method_id=METHOD_ID, source_id=";".join(sorted(set(pm["source_id"]))),
+                     notes="оценка: остаточная стоимость трёхлетней машины на вторичке × (1 − дисконт бывшего такси 30–40 %); " + pm.get("note", ""))
+        else:
+            r["notes"] = "нет данных: остаточная стоимость автомобилей такси после 3–4 лет не найдена в источниках."
         rows.append(r)
     for position in cfg["positions"]:
         r = base("eco.driver_income", {"position": position}, "руб./мес.", period_="2026")

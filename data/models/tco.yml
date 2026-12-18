@@ -23,12 +23,14 @@ positions:
     name_ru: "Таксопарк в лизинге"
     items: [fuel_or_energy, depreciation, leasing_interest, insurance, maintenance, tires]
     required: [car_price, residual_pct, mileage_km_yr, term_years, consumption, energy_price,
-               leasing_rate_pct, advance_pct, osago_rub_yr, kasko_rub_yr, maintenance_rub_km, tires_rub_km]
+               leasing_rate_pct, advance_pct, osago_rub_yr, kasko_rub_yr, maintenance_rub_km]
+    optional: [tires_rub_km]       # нет источника ресурса шин: TCO без шин, помечается как нижняя оценка
   selfemployed:                    # самозанятый на своей машине (НПД)
     name_ru: "Самозанятый водитель"
     items: [fuel_or_energy, depreciation, insurance, maintenance, tires]
     required: [car_price, residual_pct, mileage_km_yr, term_years, consumption, energy_price,
-               osago_rub_yr, maintenance_rub_km, tires_rub_km]
+               osago_rub_yr, maintenance_rub_km]
+    optional: [tires_rub_km]
 
 # Налоги и комиссии не входят в TCO автомобиля (см. методику, «Определение»); они нужны для eco.driver_income.
 position_tax_commission:
@@ -95,25 +97,99 @@ assumptions:
       hyundai.solaris: {value: 1514000, min: 1514000, max: 1514000, source_id: [tco.favorit-solaris-prices], note: "Active Plus от; дилерский каталог без даты; один источник"}
       chery.arrizo-8:  {value: 2810000, min: 2810000, max: 2810000, source_id: [tco.favorit-arrizo-8-prices], note: "Актив от; дилерский каталог без даты; один источник"}
       tenet.t7:        {value: 2785000, min: 2785000, max: 2785000, source_id: [tco.favorit-tenet-t7-prices], note: "Active от; дилерский каталог без даты; один источник"}
-      # evolute.i-pro: цена не найдена (tco.favorit-evolute-i-pro — цены нет)
+      evolute.i-pro:   {value: 1850000, min: 1500000, max: 2200000, source_id: [tco.tj-evolute-i-pro-2025-09-16, tco.zr-evolute-i-pro-page], note: "max 2 200 000 — цена в салоне без господдержки (Т—Ж, 2025-09-16); min 1 500 000 — «со скидками» (заголовки новостей на странице За рулём, без дат); value — середина; производство в России по той же странице прекращено"}
   - id: osago_rub_yr
     name_ru: "ОСАГО для такси, годовая премия"
     unit: "руб./год"
     scope: per_model
-    note: "Только Москва, водитель 30 лет, стаж 5 лет, КБМ 0,8 (Сравни.ру, 2026-02-14). Для остальных моделей и регионов — нет данных; диапазон базового тарифа 1267–18119 руб. (tco.sravni-osago-base-rates) без КТ/КБМ/КМ не даёт премии и в расчёт не берётся."
+    note: "Сравни.ру, 2026-02-14: Москва, водитель 30 лет, стаж 5 лет, КБМ 0,8; примеры: Granta 6829, Logan 7368, Solaris 9435, Rio 10064, Camry 12999. Для моделей без своей строки взят диапазон 6829–12999 по этим примерам (допущение аналитика: профиль и Москва те же; в регионах КТ ниже), value — середина. Базовый тариф «такси» по Указанию ЦБ 1267–18119 руб. (tco.sravni-osago-base-rates) без КТ/КМ/КБМ премии не даёт."
     per_model:
-      lada.granta:    {value: 6829, min: 6829, max: 6829, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "Москва"}
+      lada.granta:     {value: 6829, min: 6829, max: 6829, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "Москва"}
+      lada.vesta: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
+      lada.largus: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
+      lada.aura: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
       hyundai.solaris: {value: 9435, min: 9435, max: 9435, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "Москва"}
-  # --- входы без источника: расчёт невозможен ------------------------------------------------------
-  - {id: residual_pct, name_ru: "Остаточная стоимость к концу срока", unit: "% цены нового", scope: per_model, status: missing,
-     note: "не найдена: вторичные котировки бывших такси и ликвидность по срокам 3–4 года не прочитаны (zr.ru/auto.ru — только заголовки поиска)."}
-  - {id: consumption, name_ru: "Расход топлива (л/100 км) или энергии (кВт·ч/100 км)", unit: "л/100 км | кВт·ч/100 км", scope: per_model, status: missing,
-     note: "не найден по моделям. T-J (2024) даёт 5–6 л/100 км только для «эконом» без привязки к моделям; zr.ru даёт кВт·ч/100 км для Tesla/Zeekr — не такси-модели."}
-  - {id: leasing_rate_pct, name_ru: "Ставка (удорожание) лизинга", unit: "% годовых", scope: fleet_leasing, status: missing,
-     note: "не найдена: РЭА (2026-12-08) даёт ключевую ставку 14 %, Сравни.ру ставку не указывает."}
-  - {id: kasko_rub_yr, name_ru: "КАСКО для такси", unit: "руб./год", scope: per_model, status: missing,
-     note: "в рублях не найдено; Финансы Mail.ru: в 2–3 раза дороже личного — без базы для умножения."}
-  - {id: maintenance_rub_km, name_ru: "ТО и ремонт на 1 км", unit: "руб./км", scope: per_model, status: missing,
-     note: "не найдено: T-J (2024) 5000–10000 руб. за ТО без интервала пробега; Uremont — 15,6 тыс. руб. «масло и фильтры» без периода и интервала пробега; прейскурант АвтоВАЗ не прочитан."}
-  - {id: tires_rub_km, name_ru: "Шины на 1 км", unit: "руб./км", scope: per_model, status: missing,
-     note: "не найдено: цены комплектов шин и ресурс не прочитаны."}
+      haval.jolion: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
+      belgee.x50: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
+      chery.arrizo-8: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
+      tenet.t7: {value: 9914, min: 6829, max: 12999, source_id: [eco.sravni-osago-taxi-2026-02-14], note: "диапазон по примерам Сравни.ру, Москва; допущение аналитика"}
+      evolute.i-pro:   {value: 26000, min: 26000, max: 26000, source_id: [tco.tj-evolute-i-pro-2025-09-16], note: "ОСАГО такси, фактический платёж владельца i-Pro, 2025; регион не указан"}
+  - id: leasing_rate_pct
+    name_ru: "Ставка (удорожание) лизинга"
+    unit: "% годовых"
+    scope: fleet_leasing
+    value: 9.32
+    min: 4
+    max: 14.64
+    source_id: [tco.sravni-leasing-companies-taxi, tco.raexpert-leasing-market-2026]
+    note: "Сравни.ру, страница «Лизинг для такси» (без даты): «удорожание от 4 %» у лизингодателей, от 14,64 % у верхнего из них (СберЛизинг от 13,22 %, Альфа-Лизинг от 6,28 %, Газпромбанк Автолизинг от 5,7 %, Европлан от 0,01 %); это ставки «от», реальная ставка для таксопарка может быть выше. Ключевая ставка ЦБ 14 % (РЭА). value — середина диапазона; допущение аналитика."
+  - id: residual_pct
+    name_ru: "Остаточная стоимость такси к концу срока"
+    unit: "% цены нового"
+    scope: per_model
+    note: "Не прямая котировка бывших такси: остаточная трёхлетней машины × (1 − дисконт такси 30–40 %). Три модели из рейтинга Авто.ру Бизнес, остальные — диапазон по этим трём. Срок 3 года ≈ нижняя граница term_years."
+    per_model:
+      lada.granta: {value: 63.9, min: 59.0, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "остаточная трёхлетней машины 98.3 % цены нового (Авто.ру Бизнес, 2025) × 0,6–0,7 (дисконт бывших такси 30–40 %, экспертная оценка, ВФокусе 2026-09-25)"}
+      lada.vesta: {value: 53.8, min: 49.6, max: 57.9, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "остаточная трёхлетней машины 82.7 % цены нового (Авто.ру Бизнес, 2025) × 0,6–0,7 (дисконт бывших такси 30–40 %, экспертная оценка, ВФокусе 2026-09-25)"}
+      lada.largus: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+      lada.aura: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+      hyundai.solaris: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+      haval.jolion: {value: 48.8, min: 45.1, max: 52.6, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "остаточная трёхлетней машины 75.1 % цены нового (Авто.ру Бизнес, 2025) × 0,6–0,7 (дисконт бывших такси 30–40 %, экспертная оценка, ВФокусе 2026-09-25)"}
+      belgee.x50: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+      chery.arrizo-8: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+      tenet.t7: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+      evolute.i-pro: {value: 56.4, min: 45.1, max: 68.8, source_id: [tco.rg-residual-3y-2026-03-25, tco.vfokuse-taxi-cars-2026-09-25], note: "модели нет в рейтинге: диапазон по трём моделям рейтинга (75,1–98,3 %) × 0,6–0,7 — допущение аналитика"}
+  - id: consumption
+    name_ru: "Расход топлива (л/100 км) или энергии (кВт·ч/100 км)"
+    unit: "л/100 км | кВт·ч/100 км"
+    scope: per_model
+    note: "Заводские нормы расхода (смешанный—город), пересказ autospot.ru; страницы без даты. Evolute i-Pro — кВт·ч/100 км."
+    per_model:
+      lada.granta: {value: 8.2, min: 6.5, max: 9.9, source_id: [tco.autospot-lada-granta], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Granta седан 2018+: смешанный 6,5–7,5, город 8,5–9,9"}
+      lada.vesta: {value: 8.75, min: 7.0, max: 10.5, source_id: [tco.autospot-lada-vesta], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Vesta седан 2022+: смешанный 7,0–7,5, город 9,8–10,5"}
+      lada.largus: {value: 8.85, min: 7.5, max: 10.2, source_id: [tco.autospot-lada-largus], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Largus универсал 2021+: смешанный 7,5–7,8, город 9,8–10,2"}
+      lada.aura: {value: 9.0, min: 7.8, max: 10.2, source_id: [tco.autospot-lada-aura], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Aura: смешанный 7,8, город 10,2"}
+      hyundai.solaris: {value: 7.3, min: 5.7, max: 8.9, source_id: [tco.autospot-hyundai-solaris], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Solaris II рестайлинг 2020–2022: смешанный 5,7–6,6, город 7,2–8,9; текущая модель на сайте не разделена"}
+      haval.jolion: {value: 9.25, min: 8.1, max: 10.4, source_id: [tco.autospot-haval-jolion], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Jolion: смешанный 8,1, город 10,4"}
+      belgee.x50: {value: 7.1, min: 6.4, max: 7.8, source_id: [tco.autospot-belgee-x50], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. X50 1.5 AMT7: смешанный 6,4, город 7,8"}
+      chery.arrizo-8: {value: 8.05, min: 6.2, max: 9.9, source_id: [tco.autospot-chery-arrizo-8], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. Arrizo 8: смешанный 6,2–7,5, город 8,5–9,9 (зависит от комплектации)"}
+      tenet.t7: {value: 8.95, min: 7.7, max: 10.2, source_id: [tco.autospot-tenet-t7], note: "min — нижняя «смешанный», max — верхняя «город» по заводским нормам, пересказанным autospot.ru; такси — преимущественно город. T7: смешанный 7,7–7,9, город 9,7–10,2"}
+      evolute.i-pro: {value: 22.5, min: 15, max: 30, source_id: [tco.zr-taxi-na-zavtra], note: "электромобили в такси: 15–20 кВт·ч/100 км летом, около 30 зимой (За рулём); не по i-Pro. Оценка по паспорту: 53 кВт·ч / запас хода ~400–433 км ≈ 12–13 (Т—Ж 2025-09-16, favorit-motors) — ниже нижней границы, в расчёт не взята"}
+  - id: kasko_rub_yr
+    name_ru: "КАСКО для такси"
+    unit: "руб./год"
+    scope: per_model
+    note: "Только позиция fleet_leasing. По источникам: Solaris и средняя по РФ; Evolute — один платёж владельца."
+    per_model:
+      lada.granta: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      lada.vesta: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      lada.largus: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      lada.aura: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      hyundai.solaris: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      haval.jolion: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      belgee.x50: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      chery.arrizo-8: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      tenet.t7: {value: 110000, min: 70000, max: 150000, source_id: [tco.infullbroker-kasko-taxi], note: "Solaris: Москва 90–120 тыс., Казань 70–100 тыс.; средняя по РФ 80–150 тыс. руб./год (2024); диапазон 70–150 применён ко всем ДВС-моделям — допущение аналитика, цена модели не учтена"}
+      evolute.i-pro: {value: 50000, min: 50000, max: 50000, source_id: [tco.tj-evolute-i-pro-2025-09-16], note: "КАСКО 50 000 руб. (условие кредита), владелец i-Pro, 2025"}
+  - id: maintenance_rub_km
+    name_ru: "ТО и ремонт на 1 км"
+    unit: "руб./км"
+    scope: per_model
+    note: "Только регламентное ТО (масло и фильтры) ÷ интервал км; ремонт и расходники сверх ТО в источниках не найдены — статья занижена."
+    per_model:
+      lada.granta: {value: 0.77, min: 0.73, max: 0.81, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "базовое ТО (масло и фильтры, работа+запчасти) 7281–8134 руб. каждые 10 000 км, сентябрь 2026"}
+      lada.vesta: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      lada.largus: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      lada.aura: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      hyundai.solaris: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      haval.jolion: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      belgee.x50: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      chery.arrizo-8: {value: 1.15, min: 0.73, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "диапазон по трём моделям Сравни.ру (Granta 0,73–0,81; Tenet T7 0,92–1,56; Kia Rio 0,87–1,23 руб./км) — допущение аналитика"}
+      tenet.t7: {value: 1.24, min: 0.92, max: 1.56, source_id: [tco.sravni-service-granta-t7-rio-2026-09-02], note: "базовое ТО 9155–15639 руб. каждые 10 000 км, сентябрь 2026"}
+      evolute.i-pro: {value: 0.43, min: 0.33, max: 0.53, source_id: [tco.tj-evolute-i-pro-2025-09-16], note: "ТО 5000–8000 руб. каждые 15 000 км (Т—Ж, 2025); ремонт не учтён"}
+  - id: tires_rub_km
+    name_ru: "Шины на 1 км"
+    unit: "руб./км"
+    scope: per_model
+    status: missing
+    note: "ресурс шин в такси в доступных источниках не найден (WebFetch: ресурс нигде не назван). Известна только цена: неэлитная летняя шина около 9 800 руб./шт. (НАПИ через За рулём, 2026-02; tco.zr-summer-tires-2026), комплект ≈ 39 200 руб. Статья необязательна (positions.*.optional): TCO считается без шин и помечается «нижняя оценка»."
