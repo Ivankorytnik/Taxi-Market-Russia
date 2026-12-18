@@ -14,8 +14,8 @@
   },
   {
    "path": "data/published/indicators.csv",
-   "sha256": "2d4e3dde70072c136eb0454d653d6eb08246c50ad7bf4dfaac44b6551de09381",
-   "bytes": 462323
+   "sha256": "411a295d81d3de2c97be1e662ba7687755459bd56eeb2262c44d0f63f2320ef4",
+   "bytes": 486723
   },
   {
    "path": "data/published/regulations.csv",
@@ -24,8 +24,8 @@
   },
   {
    "path": "data/published/sources.csv",
-   "sha256": "7cb0cc512b7801659fd16041e928d46bc82543217998985b787eb896a0828733",
-   "bytes": 73016
+   "sha256": "a5326939f6982162ef829bb6bd632c68a3528d022fc43b4ebeebb6e4fe9b6bd6",
+   "bytes": 91592
   },
   {
    "path": "data/reference/aggregators.csv",
@@ -69,8 +69,8 @@
   },
   {
    "path": "methodology/fleet.md",
-   "sha256": "1995a2b7fcef024cac409942fb96d5e85807f07df59c5175765681815ea11e84",
-   "bytes": 7986
+   "sha256": "f7ab7221acd30814f37158c60cc0195369ca3411f3fb93151171e2526ad0dadb",
+   "bytes": 10116
   },
   {
    "path": "methodology/forecast.md",
