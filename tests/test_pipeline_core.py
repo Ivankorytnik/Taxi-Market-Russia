@@ -8,7 +8,7 @@ import pytest
 from pipeline import catalog, io, schema as S, validate
 
 ROOT = Path(__file__).resolve().parent.parent
-TODAY = date(2026, 12, 17)
+TODAY = date.today()  # as_of не позже сегодняшней даты; фиксированная дата ломалась на новых данных
 
 
 @pytest.fixture()

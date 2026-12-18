@@ -1,6 +1,6 @@
 {
  "snapshot": "2026Q3",
- "created": "2026-12-17",
+ "created": "2026-12-18",
  "files": [
   {
    "path": "data/indicators.yml",
@@ -14,8 +14,8 @@
   },
   {
    "path": "data/published/indicators.csv",
-   "sha256": "774988bd56d9591695edc8b21c96b1e5de9409638d0b98a5123ec58a2ed6cb19",
-   "bytes": 333348
+   "sha256": "2ff1bfe38a250f0eaeda00bfcfc168ddec2fea7a520e09ce0d5041ea46740aba",
+   "bytes": 449382
   },
   {
    "path": "data/published/regulations.csv",
@@ -24,8 +24,8 @@
   },
   {
    "path": "data/published/sources.csv",
-   "sha256": "ebf8efa66ad776584b3a0240d1ea291ddc8462bf9ca37b8bf01dcbdc42ce71f9",
-   "bytes": 54868
+   "sha256": "80f9fd96dc5ca6548ede87bfb86e43ca11e73fd184a364b98722971666de9d19",
+   "bytes": 71737
   },
   {
    "path": "data/reference/aggregators.csv",
@@ -49,13 +49,13 @@
   },
   {
    "path": "data/reference/regions.csv",
-   "sha256": "f1ee6f0133f6abcd5b7f8f2774e77212a88369a229e0afab4811b21476d10e73",
-   "bytes": 17333
+   "sha256": "463ba746d2245c2be728bac08dd81ad0eb45b7ba8a042e154b42a694aff68c97",
+   "bytes": 17068
   },
   {
    "path": "data/reference/vehicles.csv",
-   "sha256": "18e4fa099093f074f303e41c268b6320b588725b4f6d8cf0c8346a9ee9ee64b4",
-   "bytes": 31150
+   "sha256": "8638e5d2501fa88c4dd5ba7eec5b18b395c5a85288092b8a47c9e9b59c7578dd",
+   "bytes": 34920
   },
   {
    "path": "methodology/calc.md",
@@ -99,13 +99,13 @@
   },
   {
    "path": "methodology/renewal.md",
-   "sha256": "5c202d0e4921fc1096af855a4017ed816fd3e79b2425cf6a695547a71749ec04",
-   "bytes": 5371
+   "sha256": "450ca068e11c848c114ee6668c96397d05fce9c730221e2679bf5bb8c3edd552",
+   "bytes": 5375
   },
   {
    "path": "methodology/tco.md",
-   "sha256": "7c72f846bbeb9cb58df692adc8b73807a54ea9c6c4642d1302570973deef05d3",
-   "bytes": 9076
+   "sha256": "92d6b48935846116d3e4b399fc1539911eb95c5358dbf79b7bb46ccc960b382d",
+   "bytes": 13264
   }
  ]
 }

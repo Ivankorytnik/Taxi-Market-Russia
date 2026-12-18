@@ -178,7 +178,7 @@ tests/test_*.py                    pytest для конвейера
 | `make` | `make_id` из `vehicles.csv` |
 | `model` | `model_id` из `vehicles.csv` (вместе с `model` пишется и `make`) |
 | `aggregator` | `aggregator_id` из `aggregators.csv` |
-| `org` | слаг организации-автора `^[a-z0-9-]+$`. Используйте существующие: `autostat`, `meft`, `obshchestvennyi-sovet-taksi`, `businesstat`, `raex`, `bank-russkii-standart`, `sberindex`, `mintrans`, `minpromtorg`, `rosstat`, `yandex`, `maxim`. Новый слаг — можно, указать в отчёте задачи |
+| `org` | слаг организации-автора `^[a-z0-9-]+$`. Используйте существующие: `autostat`, `meft`, `obshchestvennyi-sovet-taksi`, `businesstat`, `raex`, `bank-russkii-standart`, `sberindex`, `mintrans`, `minpromtorg`, `rosstat`, `yandex`, `maxim`, `eiler` (Эйлер; добавлен 2026-12-18), `mos` (Правительство Москвы). Новый слаг — можно, указать в отчёте задачи |
 
 Пример: `dims` = `make=chery;model=chery.tiggo-4-pro`, `aggregator=maxim;stat=avg`.
 
