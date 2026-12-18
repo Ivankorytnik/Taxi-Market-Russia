@@ -9,3 +9,8 @@
 | 2026-12-18 | data/staging/renewal.csv, ren.localization_list_models 2026-07-28 RU | нет данных (снято по сверке выпуска) | 36 моделей (факт, средняя) | расхождение 28/30/36 объяснено датами: 28 — на 2026-07-08, 30 — до дополнения, 36 — после распоряжения Правительства № 1967-р от 25.07.2026 (Autonews, Вечерняя Москва); research/tasks/2d.md |
 | 2026-12-18 | data/reference/vehicles.csv: УАЗ Patriot/Hunter, Evolute i-Pro/i-Jet, Omoda C5 | unknown | УАЗ — not_listed; Evolute и Omoda C5 — listed | найдены поимённые списки перечня (Autonews, ПРАЙМ); research/tasks/1c.md |
 | 2026-12-18 | data/staging/participants.csv, prt.carriers_records RU-MOS | период 2025-12-31 | 2025-03-31 | дата среза уточнена по РИАМО (Минтранс МО, 2025-04-10); research/tasks/2b.md |
+
+## 2026-12-18 (g11): ИПЦ такси за 2025
+- Было: `mkt.taxi_cpi` 2025 — «нет данных» (Росстат недоступен).
+- Стало: 2023 = 121,9; 2024 = 114,1; 2025 = 108,0 % г/г (Росстат, КИПЦ 07.3.2.2.0.1, ipc-KIPC_2010-2025.xlsx).
+- Причина: rosstat.gov.ru стал открываться после установки сертификатов Минцифры.
