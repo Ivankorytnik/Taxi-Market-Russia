@@ -14,8 +14,8 @@
   },
   {
    "path": "data/published/indicators.csv",
-   "sha256": "411a295d81d3de2c97be1e662ba7687755459bd56eeb2262c44d0f63f2320ef4",
-   "bytes": 486723
+   "sha256": "194b4a2b7d03e406988546af6dc5396025813147dae0a60acf109f0f9f1ac0b1",
+   "bytes": 491755
   },
   {
    "path": "data/published/regulations.csv",
@@ -24,8 +24,8 @@
   },
   {
    "path": "data/published/sources.csv",
-   "sha256": "a5326939f6982162ef829bb6bd632c68a3528d022fc43b4ebeebb6e4fe9b6bd6",
-   "bytes": 91592
+   "sha256": "744b1fa74cc2da481b38ddf2195599a9219d9133b69a5ca57407bc79e5b5051f",
+   "bytes": 96393
   },
   {
    "path": "data/reference/aggregators.csv",
